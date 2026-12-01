@@ -3,6 +3,7 @@
 from typing import assert_type
 
 import numpy as np
+import pytest
 from fipy import (
     CellVariable,
     DiffusionTerm,
@@ -10,10 +11,14 @@ from fipy import (
     ImplicitSourceTerm,
     TransientTerm,
 )
+from fipy.matrices.scipyMatrix import (
+    _ScipyMeshMatrix,  # pyright: ignore[reportPrivateUsage]
+)
 from fipy.terms.binaryTerm import _BinaryTerm  # pyright: ignore[reportPrivateUsage]
 from fipy.terms.coupledBinaryTerm import (
     _CoupledBinaryTerm,  # pyright: ignore[reportPrivateUsage]
 )
+from numpy.typing import NDArray
 
 
 def test_term_operators() -> None:
@@ -73,6 +78,12 @@ def test_matrix_and_residual() -> None:
     c = CellVariable(mesh=mesh, value=0.0)
     c.constrain(value=1.0, where=mesh.facesLeft)
     eq = TransientTerm() == DiffusionTerm(coeff=1.0)
+    # Before the cache and a solution, FiPy gives None with a warning.
+    with pytest.warns(UserWarning):
+        early_matrix = eq.matrix
+    with pytest.warns(UserWarning):
+        early_rhs = eq.RHSvector
+    assert early_matrix is None and early_rhs is None
     eq.cacheMatrix()
     eq.cacheRHSvector()
     vector, norm = eq.residualVectorAndNorm(var=c, dt=1.0)
@@ -82,6 +93,9 @@ def test_matrix_and_residual() -> None:
     error = eq.justErrorVector(var=c, dt=1.0)
     assert_type(error, CellVariable)
     assert isinstance(error, CellVariable)
-    diagonal = eq.matrix.takeDiagonal()
-    assert diagonal.shape == (4,)
-    assert eq.RHSvector.shape == (4,)
+    matrix, rhs = eq.matrix, eq.RHSvector
+    assert_type(matrix, _ScipyMeshMatrix | None)
+    assert_type(rhs, NDArray[np.float64] | None)
+    assert matrix is not None and rhs is not None
+    assert matrix.takeDiagonal().shape == (4,)
+    assert rhs.shape == (4,)
