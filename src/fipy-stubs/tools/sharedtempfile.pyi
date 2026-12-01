@@ -1,3 +1,17 @@
-__all__ = ['SharedTemporaryFile']
+from tempfile import _TemporaryFileWrapper
 
-def SharedTemporaryFile(mode: str = 'w+b', buffering: int = -1, encoding=None, newline=None, suffix: str = '', prefix=..., dir=None, delete: bool = True, communicator=...): ...
+from fipy.tools.comms.commWrapper import CommWrapper
+
+__all__ = ["SharedTemporaryFile"]
+
+def SharedTemporaryFile(
+    mode: str = "w+b",
+    buffering: int = -1,
+    encoding: str | None = None,
+    newline: str | None = None,
+    suffix: str = "",
+    prefix: str = ...,
+    dir: str | None = None,
+    delete: bool = True,
+    communicator: CommWrapper = ...,
+) -> _TemporaryFileWrapper[str] | _TemporaryFileWrapper[bytes]: ...

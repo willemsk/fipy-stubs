@@ -1,525 +1,1154 @@
-from numpy import *
+import builtins
+import platform as platform
+import sys as sys
+from collections.abc import Sequence
+from typing import Final, overload
+
 import numpy as NUMERIX
-from _typeshed import Incomplete
 from numpy import ma as MA, newaxis as NewAxis
+from numpy._core import umath as umath
+from typing_extensions import TypeVar
 
-__all__ = ['typename', 'lib', 'min', 'savez', 'isfortran', 'all', 'ushort', 'e', 'uint32', 'amin', 'can_cast', 'dtypes', 'copyto', 'floating', 'atleast_1d', 'long', 'ufunc', 'sum', 'average', 'unique_all', 'ones', 'full_like', 'linalg', 'recarray', 'asinh', 'cumulative_sum', 'isnan', 'percentile', 'expand_dims', 'iscomplex', 'put', 'nextafter', 'fromiter', 'trace', 'corrcoef', 'nan_to_num', 'sign', 'load', 'arcsinh', 'arccos', 'ubyte', 'outer', 'select', 'greater', 'spacing', 'unique_counts', 'full', 'uint8', 'not_equal', 'flatnonzero', 'take', 'diag', 'zeros', 'mgrid', 'invert', 'unravel_index', 'var', 'nanquantile', 'uint16', 'correlate', 'trapezoid', 'ScalarType', 'True_', 'count_nonzero', 'ravel', 'bitwise_not', 'poly1d', 'einsum_path', 'matrix_transpose', 'busdaycalendar', 'strings', 'minimum', 'ravel_multi_index', 'sctypeDict', 'float_power', 'promote_types', 'positive', 'signbit', 'histogramdd', 'nanargmax', 'rollaxis', 'isreal', 'c_', 'byte', 'where', 'log', 'isclose', 'around', 'floor_divide', 'exp', 'packbits', 'ones_like', 'array_equiv', 'histogram2d', 'triu_indices', 'isneginf', 'column_stack', 'asin', 'expm1', 'cov', 'vecdot', 'swapaxes', 'zeros_like', 'float16', 'pi', 'polyder', 'ldexp', 's_', 'true_divide', 'quantile', 'repeat', 'ndindex', 'datetime64', 'dot', 'logaddexp2', 'bitwise_right_shift', 'loadtxt', 'polydiv', 'matmul', 'greater_equal', 'transpose', 'bincount', 'gcd', 'allclose', 'arcsin', 'signedinteger', 'real_if_close', 'gradient', 'modf', 'bytes_', 'atleast_2d', 'diag_indices', 'geterrcall', 'mask_indices', 'array_equal', 'matvec', 'compress', 'int64', 'put_along_axis', 'blackman', 'meshgrid', 'pad', 'ma', 'broadcast_to', 'from_dlpack', 'uint', 'timedelta64', 'logical_or', 'f2py', 'permute_dims', 'asanyarray', 'double', 'logical_xor', 'size', 'poly', 'sort_complex', 'ndim', 'test', 'sort', 'concatenate', 'argsort', 'ulong', 'tri', 'reshape', 'bool', 'result_type', 'right_shift', 'take_along_axis', 'save', 'broadcast', 'histogram_bin_edges', 'hstack', 'ix_', 'delete', 'log10', 'int16', 'savetxt', 'moveaxis', 'tile', 'einsum', 'convolve', 'cross', 'require', 'append', '__array_namespace_info__', 'vsplit', 'isdtype', 'diagonal', 'log1p', 'object_', 'uintp', 'polymul', 'rad2deg', 'bartlett', 'testing', 'min_scalar_type', 'amax', 'remainder', 'ogrid', 'rint', 'indices', 'polyadd', 'intersect1d', 'dsplit', 'power', 'nanmin', 'geterr', 'nancumsum', 'logical_not', 'logical_and', 'insert', 'array2string', 'vecmat', 'isrealobj', 'rot90', 'argwhere', 'digitize', 'intp', 'isinf', 'copysign', 'median', 'tensordot', 'unique_inverse', 'broadcast_arrays', 'mean', 'bitwise_and', 'short', 'genfromtxt', 'fmin', 'r_', 'eye', 'any', 'fliplr', 'frompyfunc', 'flipud', '__version__', 'asmatrix', 'get_printoptions', 'longdouble', 'conjugate', 'isin', 'ndarray', 'complex256', 'round', 'multiply', 'lcm', 'memmap', 'dtype', 'errstate', 'nanmean', 'floor', 'reciprocal', 'number', 'float128', 'asarray_chkfinite', 'tril_indices_from', 'trunc', 'maximum', 'place', 'extract', 'single', 'cumprod', 'searchsorted', 'nanmedian', 'arctan', 'fromfunction', 'tril', 'apply_over_axes', 'printoptions', 'unstack', 'cbrt', 'nanprod', 'emath', 'logspace', 'ascontiguousarray', 'arange', 'cos', 'iterable', 'asarray', 'fft', 'index_exp', 'ceil', 'divmod', 'atanh', 'interp', 'array_repr', 'csingle', 'arccosh', 'negative', 'partition', 'clongdouble', 'array_str', 'atleast_3d', 'binary_repr', 'isfinite', 'int8', 'angle', 'unique', 'arctanh', 'polyint', 'tanh', 'busday_count', 'i0', 'bitwise_left_shift', 'cumulative_prod', 'lexsort', 'degrees', 'subtract', 'nanvar', 'nested_iters', 'nanpercentile', 'nanmax', 'inf', 'linspace', 'atan2', 'generic', 'seterrcall', 'nanstd', 'trim_zeros', 'sinc', 'roots', 'astype', 'int32', 'triu', 'unwrap', 'inexact', 'diag_indices_from', 'mintypecode', 'mod', 'nditer', 'dstack', 'fmod', 'savez_compressed', 'integer', 'resize', 'exceptions', 'complex128', 'less', 'heaviside', 'issubdtype', 'little_endian', 'polyfit', 'int_', 'sqrt', 'fabs', 'isscalar', 'flexible', 'real', 'core', 'get_include', 'isposinf', 'sin', 'absolute', 'ctypeslib', 'bmat', 'squeeze', 'record', 'datetime_as_string', 'kron', 'polysub', 'frexp', 'array', 'busday_offset', 'vectorize', 'argmin', 'longlong', 'acos', 'uintc', 'fromfile', 'sinh', 'array_split', 'shares_memory', 'iscomplexobj', 'unique_values', 'typing', 'left_shift', 'argmax', 'putmask', 'deg2rad', 'typecodes', 'square', 'inner', 'roll', 'format_float_scientific', 'acosh', 'diff', 'char', 'tril_indices', 'format_float_positional', 'iinfo', 'less_equal', 'fix', 'bitwise_or', 'conj', 'float32', 'seterr', 'triu_indices_from', 'empty', 'frombuffer', 'fill_diagonal', 'vstack', 'divide', 'kaiser', 'ptp', 'hamming', 'equal', 'cdouble', 'False_', 'setbufsize', 'apply_along_axis', 'float64', 'flatiter', 'ulonglong', 'euler_gamma', 'ediff1d', 'ndenumerate', 'finfo', 'tan', 'is_busday', 'polynomial', 'character', 'max', 'intc', 'nonzero', 'datetime_data', 'stack', 'arctan2', 'set_printoptions', 'radians', 'rec', 'identity', 'isnat', 'choose', 'cumsum', 'cosh', 'half', 'getbufsize', 'unsignedinteger', 'asfortranarray', 'nan', 'void', 'add', 'exp2', 'geomspace', 'common_type', 'uint64', 'log2', 'hanning', 'nansum', 'bool_', 'complexfloating', 'diagflat', 'clip', 'random', 'may_share_memory', 'nanargmin', 'histogram', 'show_config', 'logaddexp', 'matrix', 'atan', 'polyval', 'fromregex', 'split', 'union1d', 'bitwise_xor', 'pow', 'shape', 'vander', 'empty_like', 'show_runtime', 'concat', 'block', 'fromstring', 'copy', 'bitwise_invert', 'setdiff1d', 'base_repr', 'bitwise_count', 'imag', 'hsplit', 'str_', 'unpackbits', 'std', 'flip', 'argpartition', 'hypot', 'nancumprod', 'info', 'newaxis', 'piecewise', 'broadcast_shapes', 'setxor1d', 'abs', 'vdot', 'complex64', 'fmax', 'prod', 'NUMERIX', 'NewAxis', 'MA', 'numpy_version', 'all', 'allclose', 'allequal', 'dot', 'empty', 'getShape', 'getUnit', 'indices', 'isclose', 'L1norm', 'L2norm', 'LINFnorm', 'loadtxt', 'nearest', 'put', 'rank', 'reshape', 'savetxt', 'sqrtDot', 'sum', 'take', 'tostring']
+from fipy._typing import (
+    AnyArray,
+    AnyUnit,
+    ArrayOrScalar,
+    IntArray,
+    NoUnit,
+    Numeric,
+    Operand,
+)
+from fipy.tools import inline as inline
+from fipy.tools.dimensions.physicalField import PhysicalField, PhysicalUnit
+from fipy.variables.cellVariable import CellVariable
+from fipy.variables.coupledCellVariable import _CoupledCellVariable
+from fipy.variables.faceVariable import FaceVariable
+from fipy.variables.meshVariable import MeshVariable
+from fipy.variables.variable import Variable
 
-py_max = max
+# NumPy gives these names. FiPy does not change them, so the stub uses
+# the types of NumPy.
+from numpy import (
+    False_ as False_,
+    ScalarType as ScalarType,
+    True_ as True_,
+    __array_namespace_info__ as __array_namespace_info__,
+    __version__ as __version__,
+    abs as abs,
+    absolute as absolute,
+    acos as acos,
+    acosh as acosh,
+    add as add,
+    amax as amax,
+    amin as amin,
+    angle as angle,
+    any as any,
+    append as append,
+    apply_along_axis as apply_along_axis,
+    apply_over_axes as apply_over_axes,
+    arange as arange,
+    arccos as arccos,
+    arccosh as arccosh,
+    arcsin as arcsin,
+    arcsinh as arcsinh,
+    arctan as arctan,
+    arctan2 as arctan2,
+    arctanh as arctanh,
+    argmax as argmax,
+    argmin as argmin,
+    argpartition as argpartition,
+    argsort as argsort,
+    argwhere as argwhere,
+    around as around,
+    array as array,
+    array2string as array2string,
+    array_equal as array_equal,
+    array_equiv as array_equiv,
+    array_repr as array_repr,
+    array_split as array_split,
+    array_str as array_str,
+    asanyarray as asanyarray,
+    asarray as asarray,
+    asarray_chkfinite as asarray_chkfinite,
+    ascontiguousarray as ascontiguousarray,
+    asfortranarray as asfortranarray,
+    asin as asin,
+    asinh as asinh,
+    asmatrix as asmatrix,
+    astype as astype,
+    atan as atan,
+    atan2 as atan2,
+    atanh as atanh,
+    atleast_1d as atleast_1d,
+    atleast_2d as atleast_2d,
+    atleast_3d as atleast_3d,
+    average as average,
+    bartlett as bartlett,
+    base_repr as base_repr,
+    binary_repr as binary_repr,
+    bincount as bincount,
+    bitwise_and as bitwise_and,
+    bitwise_count as bitwise_count,
+    bitwise_invert as bitwise_invert,
+    bitwise_left_shift as bitwise_left_shift,
+    bitwise_not as bitwise_not,
+    bitwise_or as bitwise_or,
+    bitwise_right_shift as bitwise_right_shift,
+    bitwise_xor as bitwise_xor,
+    blackman as blackman,
+    block as block,
+    bmat as bmat,
+    bool as bool,
+    bool_ as bool_,
+    broadcast as broadcast,
+    broadcast_arrays as broadcast_arrays,
+    broadcast_shapes as broadcast_shapes,
+    broadcast_to as broadcast_to,
+    busday_count as busday_count,
+    busday_offset as busday_offset,
+    busdaycalendar as busdaycalendar,
+    byte as byte,
+    bytes_ as bytes_,
+    c_ as c_,
+    can_cast as can_cast,
+    cbrt as cbrt,
+    cdouble as cdouble,
+    ceil as ceil,
+    char as char,
+    character as character,
+    choose as choose,
+    clip as clip,
+    clongdouble as clongdouble,
+    column_stack as column_stack,
+    common_type as common_type,
+    complex128 as complex128,
+    complex256 as complex256,
+    complex64 as complex64,
+    complexfloating as complexfloating,
+    compress as compress,
+    concat as concat,
+    concatenate as concatenate,
+    conj as conj,
+    conjugate as conjugate,
+    convolve as convolve,
+    copy as copy,
+    copysign as copysign,
+    copyto as copyto,
+    core as core,
+    corrcoef as corrcoef,
+    correlate as correlate,
+    cos as cos,
+    cosh as cosh,
+    count_nonzero as count_nonzero,
+    cov as cov,
+    cross as cross,
+    csingle as csingle,
+    ctypeslib as ctypeslib,
+    cumprod as cumprod,
+    cumsum as cumsum,
+    cumulative_prod as cumulative_prod,
+    cumulative_sum as cumulative_sum,
+    datetime64 as datetime64,
+    datetime_as_string as datetime_as_string,
+    datetime_data as datetime_data,
+    deg2rad as deg2rad,
+    degrees as degrees,
+    delete as delete,
+    diag as diag,
+    diag_indices as diag_indices,
+    diag_indices_from as diag_indices_from,
+    diagflat as diagflat,
+    diagonal as diagonal,
+    diff as diff,
+    digitize as digitize,
+    divide as divide,
+    divmod as divmod,
+    double as double,
+    dsplit as dsplit,
+    dstack as dstack,
+    dtype as dtype,
+    dtypes as dtypes,
+    e as e,
+    ediff1d as ediff1d,
+    einsum as einsum,
+    einsum_path as einsum_path,
+    emath as emath,
+    empty as empty,
+    empty_like as empty_like,
+    equal as equal,
+    errstate as errstate,
+    euler_gamma as euler_gamma,
+    exceptions as exceptions,
+    exp as exp,
+    exp2 as exp2,
+    expand_dims as expand_dims,
+    expm1 as expm1,
+    extract as extract,
+    eye as eye,
+    f2py as f2py,
+    fabs as fabs,
+    fft as fft,
+    fill_diagonal as fill_diagonal,
+    finfo as finfo,
+    fix as fix,
+    flatiter as flatiter,
+    flatnonzero as flatnonzero,
+    flexible as flexible,
+    flip as flip,
+    fliplr as fliplr,
+    flipud as flipud,
+    float128 as float128,
+    float16 as float16,
+    float32 as float32,
+    float64 as float64,
+    float_power as float_power,
+    floating as floating,
+    floor as floor,
+    floor_divide as floor_divide,
+    fmax as fmax,
+    fmin as fmin,
+    fmod as fmod,
+    format_float_positional as format_float_positional,
+    format_float_scientific as format_float_scientific,
+    frexp as frexp,
+    from_dlpack as from_dlpack,
+    frombuffer as frombuffer,
+    fromfile as fromfile,
+    fromfunction as fromfunction,
+    fromiter as fromiter,
+    frompyfunc as frompyfunc,
+    fromregex as fromregex,
+    fromstring as fromstring,
+    full as full,
+    full_like as full_like,
+    gcd as gcd,
+    generic as generic,
+    genfromtxt as genfromtxt,
+    geomspace as geomspace,
+    get_include as get_include,
+    get_printoptions as get_printoptions,
+    getbufsize as getbufsize,
+    geterr as geterr,
+    geterrcall as geterrcall,
+    gradient as gradient,
+    greater as greater,
+    greater_equal as greater_equal,
+    half as half,
+    hamming as hamming,
+    hanning as hanning,
+    heaviside as heaviside,
+    histogram as histogram,
+    histogram2d as histogram2d,
+    histogram_bin_edges as histogram_bin_edges,
+    histogramdd as histogramdd,
+    hsplit as hsplit,
+    hstack as hstack,
+    hypot as hypot,
+    i0 as i0,
+    identity as identity,
+    iinfo as iinfo,
+    imag as imag,
+    index_exp as index_exp,
+    indices as indices,
+    inexact as inexact,
+    inf as inf,
+    info as info,
+    inner as inner,
+    insert as insert,
+    int16 as int16,
+    int32 as int32,
+    int64 as int64,
+    int8 as int8,
+    int_ as int_,
+    intc as intc,
+    integer as integer,
+    interp as interp,
+    intersect1d as intersect1d,
+    intp as intp,
+    invert as invert,
+    is_busday as is_busday,
+    iscomplex as iscomplex,
+    iscomplexobj as iscomplexobj,
+    isdtype as isdtype,
+    isfinite as isfinite,
+    isfortran as isfortran,
+    isin as isin,
+    isinf as isinf,
+    isnan as isnan,
+    isnat as isnat,
+    isneginf as isneginf,
+    isposinf as isposinf,
+    isreal as isreal,
+    isrealobj as isrealobj,
+    isscalar as isscalar,
+    issubdtype as issubdtype,
+    iterable as iterable,
+    ix_ as ix_,
+    kaiser as kaiser,
+    kron as kron,
+    lcm as lcm,
+    ldexp as ldexp,
+    left_shift as left_shift,
+    less as less,
+    less_equal as less_equal,
+    lexsort as lexsort,
+    lib as lib,
+    linalg as linalg,
+    linspace as linspace,
+    little_endian as little_endian,
+    load as load,
+    loadtxt as loadtxt,
+    log as log,
+    log10 as log10,
+    log1p as log1p,
+    log2 as log2,
+    logaddexp as logaddexp,
+    logaddexp2 as logaddexp2,
+    logical_and as logical_and,
+    logical_not as logical_not,
+    logical_or as logical_or,
+    logical_xor as logical_xor,
+    logspace as logspace,
+    long as long,
+    longdouble as longdouble,
+    longlong as longlong,
+    ma as ma,
+    mask_indices as mask_indices,
+    matmul as matmul,
+    matrix as matrix,
+    matrix_transpose as matrix_transpose,
+    matvec as matvec,
+    max as max,
+    maximum as maximum,
+    may_share_memory as may_share_memory,
+    mean as mean,
+    median as median,
+    memmap as memmap,
+    meshgrid as meshgrid,
+    mgrid as mgrid,
+    min as min,
+    min_scalar_type as min_scalar_type,
+    minimum as minimum,
+    mintypecode as mintypecode,
+    mod as mod,
+    modf as modf,
+    moveaxis as moveaxis,
+    multiply as multiply,
+    nan as nan,
+    nan_to_num as nan_to_num,
+    nanargmax as nanargmax,
+    nanargmin as nanargmin,
+    nancumprod as nancumprod,
+    nancumsum as nancumsum,
+    nanmax as nanmax,
+    nanmean as nanmean,
+    nanmedian as nanmedian,
+    nanmin as nanmin,
+    nanpercentile as nanpercentile,
+    nanprod as nanprod,
+    nanquantile as nanquantile,
+    nanstd as nanstd,
+    nansum as nansum,
+    nanvar as nanvar,
+    ndarray as ndarray,
+    ndenumerate as ndenumerate,
+    ndim as ndim,
+    ndindex as ndindex,
+    nditer as nditer,
+    negative as negative,
+    nested_iters as nested_iters,
+    newaxis as newaxis,
+    nextafter as nextafter,
+    nonzero as nonzero,
+    not_equal as not_equal,
+    number as number,
+    object_ as object_,
+    ogrid as ogrid,
+    ones as ones,
+    ones_like as ones_like,
+    outer as outer,
+    packbits as packbits,
+    pad as pad,
+    partition as partition,
+    percentile as percentile,
+    permute_dims as permute_dims,
+    pi as pi,
+    piecewise as piecewise,
+    place as place,
+    poly as poly,
+    poly1d as poly1d,
+    polyadd as polyadd,
+    polyder as polyder,
+    polydiv as polydiv,
+    polyfit as polyfit,
+    polyint as polyint,
+    polymul as polymul,
+    polynomial as polynomial,
+    polysub as polysub,
+    polyval as polyval,
+    positive as positive,
+    pow as pow,
+    power as power,
+    printoptions as printoptions,
+    prod as prod,
+    promote_types as promote_types,
+    ptp as ptp,
+    put_along_axis as put_along_axis,
+    putmask as putmask,
+    quantile as quantile,
+    r_ as r_,
+    rad2deg as rad2deg,
+    radians as radians,
+    random as random,
+    ravel as ravel,
+    ravel_multi_index as ravel_multi_index,
+    real as real,
+    real_if_close as real_if_close,
+    rec as rec,
+    recarray as recarray,
+    reciprocal as reciprocal,
+    record as record,
+    remainder as remainder,
+    repeat as repeat,
+    require as require,
+    resize as resize,
+    result_type as result_type,
+    right_shift as right_shift,
+    rint as rint,
+    roll as roll,
+    rollaxis as rollaxis,
+    roots as roots,
+    rot90 as rot90,
+    round as round,
+    s_ as s_,
+    save as save,
+    savetxt as savetxt,
+    savez as savez,
+    savez_compressed as savez_compressed,
+    sctypeDict as sctypeDict,
+    searchsorted as searchsorted,
+    select as select,
+    set_printoptions as set_printoptions,
+    setbufsize as setbufsize,
+    setdiff1d as setdiff1d,
+    seterr as seterr,
+    seterrcall as seterrcall,
+    setxor1d as setxor1d,
+    shape as shape,
+    shares_memory as shares_memory,
+    short as short,
+    show_config as show_config,
+    show_runtime as show_runtime,
+    sign as sign,
+    signbit as signbit,
+    signedinteger as signedinteger,
+    sin as sin,
+    sinc as sinc,
+    single as single,
+    sinh as sinh,
+    size as size,
+    sort as sort,
+    sort_complex as sort_complex,
+    spacing as spacing,
+    split as split,
+    sqrt as sqrt,
+    square as square,
+    squeeze as squeeze,
+    stack as stack,
+    std as std,
+    str_ as str_,
+    strings as strings,
+    subtract as subtract,
+    swapaxes as swapaxes,
+    take_along_axis as take_along_axis,
+    tan as tan,
+    tanh as tanh,
+    tensordot as tensordot,
+    test as test,
+    testing as testing,
+    tile as tile,
+    timedelta64 as timedelta64,
+    trace as trace,
+    transpose as transpose,
+    trapezoid as trapezoid,
+    tri as tri,
+    tril as tril,
+    tril_indices as tril_indices,
+    tril_indices_from as tril_indices_from,
+    trim_zeros as trim_zeros,
+    triu as triu,
+    triu_indices as triu_indices,
+    triu_indices_from as triu_indices_from,
+    true_divide as true_divide,
+    trunc as trunc,
+    typecodes as typecodes,
+    typename as typename,
+    typing as typing,
+    ubyte as ubyte,
+    ufunc as ufunc,
+    uint as uint,
+    uint16 as uint16,
+    uint32 as uint32,
+    uint64 as uint64,
+    uint8 as uint8,
+    uintc as uintc,
+    uintp as uintp,
+    ulong as ulong,
+    ulonglong as ulonglong,
+    union1d as union1d,
+    unique as unique,
+    unique_all as unique_all,
+    unique_counts as unique_counts,
+    unique_inverse as unique_inverse,
+    unique_values as unique_values,
+    unpackbits as unpackbits,
+    unravel_index as unravel_index,
+    unsignedinteger as unsignedinteger,
+    unstack as unstack,
+    unwrap as unwrap,
+    ushort as ushort,
+    vander as vander,
+    var as var,
+    vdot as vdot,
+    vecdot as vecdot,
+    vecmat as vecmat,
+    vectorize as vectorize,
+    void as void,
+    vsplit as vsplit,
+    vstack as vstack,
+    where as where,
+    zeros as zeros,
+    zeros_like as zeros_like,
+)
+
+__all__ = [
+    "False_",
+    "L1norm",
+    "L2norm",
+    "LINFnorm",
+    "MA",
+    "NUMERIX",
+    "NewAxis",
+    "ScalarType",
+    "True_",
+    "__array_namespace_info__",
+    "__version__",
+    "abs",
+    "absolute",
+    "acos",
+    "acosh",
+    "add",
+    "all",
+    "allclose",
+    "allequal",
+    "amax",
+    "amin",
+    "angle",
+    "any",
+    "append",
+    "apply_along_axis",
+    "apply_over_axes",
+    "arange",
+    "arccos",
+    "arccosh",
+    "arcsin",
+    "arcsinh",
+    "arctan",
+    "arctan2",
+    "arctanh",
+    "argmax",
+    "argmin",
+    "argpartition",
+    "argsort",
+    "argwhere",
+    "around",
+    "array",
+    "array2string",
+    "array_equal",
+    "array_equiv",
+    "array_repr",
+    "array_split",
+    "array_str",
+    "asanyarray",
+    "asarray",
+    "asarray_chkfinite",
+    "ascontiguousarray",
+    "asfortranarray",
+    "asin",
+    "asinh",
+    "asmatrix",
+    "astype",
+    "atan",
+    "atan2",
+    "atanh",
+    "atleast_1d",
+    "atleast_2d",
+    "atleast_3d",
+    "average",
+    "bartlett",
+    "base_repr",
+    "binary_repr",
+    "bincount",
+    "bitwise_and",
+    "bitwise_count",
+    "bitwise_invert",
+    "bitwise_left_shift",
+    "bitwise_not",
+    "bitwise_or",
+    "bitwise_right_shift",
+    "bitwise_xor",
+    "blackman",
+    "block",
+    "bmat",
+    "bool",
+    "bool_",
+    "broadcast",
+    "broadcast_arrays",
+    "broadcast_shapes",
+    "broadcast_to",
+    "busday_count",
+    "busday_offset",
+    "busdaycalendar",
+    "byte",
+    "bytes_",
+    "c_",
+    "can_cast",
+    "cbrt",
+    "cdouble",
+    "ceil",
+    "char",
+    "character",
+    "choose",
+    "clip",
+    "clongdouble",
+    "column_stack",
+    "common_type",
+    "complex128",
+    "complex256",
+    "complex64",
+    "complexfloating",
+    "compress",
+    "concat",
+    "concatenate",
+    "conj",
+    "conjugate",
+    "convolve",
+    "copy",
+    "copysign",
+    "copyto",
+    "core",
+    "corrcoef",
+    "correlate",
+    "cos",
+    "cosh",
+    "count_nonzero",
+    "cov",
+    "cross",
+    "csingle",
+    "ctypeslib",
+    "cumprod",
+    "cumsum",
+    "cumulative_prod",
+    "cumulative_sum",
+    "datetime64",
+    "datetime_as_string",
+    "datetime_data",
+    "deg2rad",
+    "degrees",
+    "delete",
+    "diag",
+    "diag_indices",
+    "diag_indices_from",
+    "diagflat",
+    "diagonal",
+    "diff",
+    "digitize",
+    "divide",
+    "divmod",
+    "dot",
+    "double",
+    "dsplit",
+    "dstack",
+    "dtype",
+    "dtypes",
+    "e",
+    "ediff1d",
+    "einsum",
+    "einsum_path",
+    "emath",
+    "empty",
+    "empty_like",
+    "equal",
+    "errstate",
+    "euler_gamma",
+    "exceptions",
+    "exp",
+    "exp2",
+    "expand_dims",
+    "expm1",
+    "extract",
+    "eye",
+    "f2py",
+    "fabs",
+    "fft",
+    "fill_diagonal",
+    "finfo",
+    "fix",
+    "flatiter",
+    "flatnonzero",
+    "flexible",
+    "flip",
+    "fliplr",
+    "flipud",
+    "float128",
+    "float16",
+    "float32",
+    "float64",
+    "float_power",
+    "floating",
+    "floor",
+    "floor_divide",
+    "fmax",
+    "fmin",
+    "fmod",
+    "format_float_positional",
+    "format_float_scientific",
+    "frexp",
+    "from_dlpack",
+    "frombuffer",
+    "fromfile",
+    "fromfunction",
+    "fromiter",
+    "frompyfunc",
+    "fromregex",
+    "fromstring",
+    "full",
+    "full_like",
+    "gcd",
+    "generic",
+    "genfromtxt",
+    "geomspace",
+    "getShape",
+    "getUnit",
+    "get_include",
+    "get_printoptions",
+    "getbufsize",
+    "geterr",
+    "geterrcall",
+    "gradient",
+    "greater",
+    "greater_equal",
+    "half",
+    "hamming",
+    "hanning",
+    "heaviside",
+    "histogram",
+    "histogram2d",
+    "histogram_bin_edges",
+    "histogramdd",
+    "hsplit",
+    "hstack",
+    "hypot",
+    "i0",
+    "identity",
+    "iinfo",
+    "imag",
+    "index_exp",
+    "indices",
+    "inexact",
+    "inf",
+    "info",
+    "inner",
+    "insert",
+    "int16",
+    "int32",
+    "int64",
+    "int8",
+    "int_",
+    "intc",
+    "integer",
+    "interp",
+    "intersect1d",
+    "intp",
+    "invert",
+    "is_busday",
+    "isclose",
+    "iscomplex",
+    "iscomplexobj",
+    "isdtype",
+    "isfinite",
+    "isfortran",
+    "isin",
+    "isinf",
+    "isnan",
+    "isnat",
+    "isneginf",
+    "isposinf",
+    "isreal",
+    "isrealobj",
+    "isscalar",
+    "issubdtype",
+    "iterable",
+    "ix_",
+    "kaiser",
+    "kron",
+    "lcm",
+    "ldexp",
+    "left_shift",
+    "less",
+    "less_equal",
+    "lexsort",
+    "lib",
+    "linalg",
+    "linspace",
+    "little_endian",
+    "load",
+    "loadtxt",
+    "log",
+    "log10",
+    "log1p",
+    "log2",
+    "logaddexp",
+    "logaddexp2",
+    "logical_and",
+    "logical_not",
+    "logical_or",
+    "logical_xor",
+    "logspace",
+    "long",
+    "longdouble",
+    "longlong",
+    "ma",
+    "mask_indices",
+    "matmul",
+    "matrix",
+    "matrix_transpose",
+    "matvec",
+    "max",
+    "maximum",
+    "may_share_memory",
+    "mean",
+    "median",
+    "memmap",
+    "meshgrid",
+    "mgrid",
+    "min",
+    "min_scalar_type",
+    "minimum",
+    "mintypecode",
+    "mod",
+    "modf",
+    "moveaxis",
+    "multiply",
+    "nan",
+    "nan_to_num",
+    "nanargmax",
+    "nanargmin",
+    "nancumprod",
+    "nancumsum",
+    "nanmax",
+    "nanmean",
+    "nanmedian",
+    "nanmin",
+    "nanpercentile",
+    "nanprod",
+    "nanquantile",
+    "nanstd",
+    "nansum",
+    "nanvar",
+    "ndarray",
+    "ndenumerate",
+    "ndim",
+    "ndindex",
+    "nditer",
+    "nearest",
+    "negative",
+    "nested_iters",
+    "newaxis",
+    "nextafter",
+    "nonzero",
+    "not_equal",
+    "number",
+    "numpy_version",
+    "object_",
+    "ogrid",
+    "ones",
+    "ones_like",
+    "outer",
+    "packbits",
+    "pad",
+    "partition",
+    "percentile",
+    "permute_dims",
+    "pi",
+    "piecewise",
+    "place",
+    "poly",
+    "poly1d",
+    "polyadd",
+    "polyder",
+    "polydiv",
+    "polyfit",
+    "polyint",
+    "polymul",
+    "polynomial",
+    "polysub",
+    "polyval",
+    "positive",
+    "pow",
+    "power",
+    "printoptions",
+    "prod",
+    "promote_types",
+    "ptp",
+    "put",
+    "put_along_axis",
+    "putmask",
+    "quantile",
+    "r_",
+    "rad2deg",
+    "radians",
+    "random",
+    "rank",
+    "ravel",
+    "ravel_multi_index",
+    "real",
+    "real_if_close",
+    "rec",
+    "recarray",
+    "reciprocal",
+    "record",
+    "remainder",
+    "repeat",
+    "require",
+    "reshape",
+    "resize",
+    "result_type",
+    "right_shift",
+    "rint",
+    "roll",
+    "rollaxis",
+    "roots",
+    "rot90",
+    "round",
+    "s_",
+    "save",
+    "savetxt",
+    "savez",
+    "savez_compressed",
+    "sctypeDict",
+    "searchsorted",
+    "select",
+    "set_printoptions",
+    "setbufsize",
+    "setdiff1d",
+    "seterr",
+    "seterrcall",
+    "setxor1d",
+    "shape",
+    "shares_memory",
+    "short",
+    "show_config",
+    "show_runtime",
+    "sign",
+    "signbit",
+    "signedinteger",
+    "sin",
+    "sinc",
+    "single",
+    "sinh",
+    "size",
+    "sort",
+    "sort_complex",
+    "spacing",
+    "split",
+    "sqrt",
+    "sqrtDot",
+    "square",
+    "squeeze",
+    "stack",
+    "std",
+    "str_",
+    "strings",
+    "subtract",
+    "sum",
+    "swapaxes",
+    "take",
+    "take_along_axis",
+    "tan",
+    "tanh",
+    "tensordot",
+    "test",
+    "testing",
+    "tile",
+    "timedelta64",
+    "tostring",
+    "trace",
+    "transpose",
+    "trapezoid",
+    "tri",
+    "tril",
+    "tril_indices",
+    "tril_indices_from",
+    "trim_zeros",
+    "triu",
+    "triu_indices",
+    "triu_indices_from",
+    "true_divide",
+    "trunc",
+    "typecodes",
+    "typename",
+    "typing",
+    "ubyte",
+    "ufunc",
+    "uint",
+    "uint16",
+    "uint32",
+    "uint64",
+    "uint8",
+    "uintc",
+    "uintp",
+    "ulong",
+    "ulonglong",
+    "union1d",
+    "unique",
+    "unique_all",
+    "unique_counts",
+    "unique_inverse",
+    "unique_values",
+    "unpackbits",
+    "unravel_index",
+    "unsignedinteger",
+    "unstack",
+    "unwrap",
+    "ushort",
+    "vander",
+    "var",
+    "vdot",
+    "vecdot",
+    "vecmat",
+    "vectorize",
+    "void",
+    "vsplit",
+    "vstack",
+    "where",
+    "zeros",
+    "zeros_like",
+]
+
+_U = TypeVar("_U", bound=AnyUnit)
+
+__docformat__: str
+arch: str
+# FiPy uses 64-bit integers on 64-bit platforms.
+INT_DTYPE: type[NUMERIX.int64]
+py_max = builtins.max
 numpy_version: str
+# None for NumPy 2. False for old versions of NumPy.
+copy_if_needed: bool | None
 
-def getUnit(arr): ...
-def put(arr, ids, values) -> None: ...
-def reshape(arr, shape): ...
-def getShape(arr): ...
-def rank(a): ...
-def sum(arr, axis: int = 0): ...
-def tostring(arr, max_line_width: int = 75, precision: int = 8, suppress_small: bool = False, separator: str = ' ', array_output: int = 0): ...
-def dot(a1, a2, axis: int = 0): ...
-def sqrtDot(a1, a2): ...
-def nearest(data, points, max_mem: float = 100000000.0): ...
-def allequal(first, second): ...
-def allclose(first, second, rtol: float = 1e-05, atol: float = 1e-08): ...
-def all(a, axis=None, out=None): ...
-def isclose(first, second, rtol: float = 1e-05, atol: float = 1e-08): ...
-def take(a, indices, axis: int = 0, fill_value=None): ...
-def L1norm(arr): ...
-def L2norm(arr): ...
-def LINFnorm(arr): ...
+def getUnit(arr: object) -> PhysicalUnit: ...
+def put(arr: AnyArray | Variable[AnyUnit] | PhysicalField, ids: Numeric, values: Operand) -> None: ...
+@overload
+def reshape(arr: PhysicalField, shape: Sequence[int]) -> PhysicalField: ...
+@overload
+def reshape(arr: Numeric, shape: Sequence[int]) -> AnyArray: ...
+def getShape(arr: object) -> tuple[int, ...]: ...
+def rank(a: MeshVariable[AnyUnit] | _CoupledCellVariable) -> int: ...
+@overload
+def sum(arr: Variable[_U], axis: int | None = 0) -> Variable[_U]: ...
+@overload
+def sum(arr: PhysicalField, axis: int | None = 0) -> PhysicalField: ...
+@overload
+def sum(arr: Numeric, axis: int | None = 0) -> ArrayOrScalar: ...
+def tostring(
+    arr: Operand,
+    max_line_width: int = 75,
+    precision: int = 8,
+    suppress_small: builtins.bool = False,
+    separator: str = " ",
+    array_output: int = 0,
+) -> str: ...
 
-round: Incomplete
+# dot calls the dot method of a variable or a PhysicalField, so the result
+# has the class of that operand.
+@overload
+def dot(a1: CellVariable[NoUnit], a2: Numeric | Variable[NoUnit], axis: int = 0) -> CellVariable[NoUnit]: ...
+@overload
+def dot(a1: FaceVariable[NoUnit], a2: Numeric | Variable[NoUnit], axis: int = 0) -> FaceVariable[NoUnit]: ...
+@overload
+def dot(a1: Numeric, a2: CellVariable[NoUnit], axis: int = 0) -> CellVariable[NoUnit]: ...
+@overload
+def dot(a1: Numeric, a2: FaceVariable[NoUnit], axis: int = 0) -> FaceVariable[NoUnit]: ...
+@overload
+def dot(a1: CellVariable[AnyUnit], a2: Operand, axis: int = 0) -> CellVariable[AnyUnit]: ...
+@overload
+def dot(a1: FaceVariable[AnyUnit], a2: Operand, axis: int = 0) -> FaceVariable[AnyUnit]: ...
+@overload
+def dot(a1: Numeric | str | PhysicalField, a2: CellVariable[AnyUnit], axis: int = 0) -> CellVariable[AnyUnit]: ...
+@overload
+def dot(a1: Numeric | str | PhysicalField, a2: FaceVariable[AnyUnit], axis: int = 0) -> FaceVariable[AnyUnit]: ...
+@overload
+def dot(a1: Variable[AnyUnit], a2: Operand, axis: int = 0) -> Variable[AnyUnit]: ...
+@overload
+def dot(a1: Numeric | str | PhysicalField, a2: Variable[AnyUnit], axis: int = 0) -> Variable[AnyUnit]: ...
+@overload
+def dot(a1: PhysicalField, a2: Numeric | str | PhysicalField, axis: int = 0) -> PhysicalField | ArrayOrScalar: ...
+@overload
+def dot(a1: Numeric, a2: Numeric, axis: int = 0) -> ArrayOrScalar: ...
+@overload
+def sqrtDot(a1: CellVariable[NoUnit], a2: Numeric | Variable[NoUnit]) -> CellVariable[NoUnit]: ...
+@overload
+def sqrtDot(a1: FaceVariable[NoUnit], a2: Numeric | Variable[NoUnit]) -> FaceVariable[NoUnit]: ...
+@overload
+def sqrtDot(a1: CellVariable[AnyUnit], a2: Operand) -> CellVariable[AnyUnit]: ...
+@overload
+def sqrtDot(a1: FaceVariable[AnyUnit], a2: Operand) -> FaceVariable[AnyUnit]: ...
+@overload
+def sqrtDot(a1: Variable[AnyUnit], a2: Operand) -> Variable[AnyUnit]: ...
+@overload
+def sqrtDot(a1: Numeric, a2: Numeric) -> ArrayOrScalar: ...
+def nearest(data: Numeric, points: Numeric, max_mem: float = 100000000.0) -> IntArray: ...
 
-# Names in __all__ with no definition:
-#   False_
-#   ScalarType
-#   True_
-#   __array_namespace_info__
-#   __version__
-#   abs
-#   absolute
-#   acos
-#   acosh
-#   add
-#   amax
-#   amin
-#   angle
-#   any
-#   append
-#   apply_along_axis
-#   apply_over_axes
-#   arange
-#   arccos
-#   arccosh
-#   arcsin
-#   arcsinh
-#   arctan
-#   arctan2
-#   arctanh
-#   argmax
-#   argmin
-#   argpartition
-#   argsort
-#   argwhere
-#   around
-#   array
-#   array2string
-#   array_equal
-#   array_equiv
-#   array_repr
-#   array_split
-#   array_str
-#   asanyarray
-#   asarray
-#   asarray_chkfinite
-#   ascontiguousarray
-#   asfortranarray
-#   asin
-#   asinh
-#   asmatrix
-#   astype
-#   atan
-#   atan2
-#   atanh
-#   atleast_1d
-#   atleast_2d
-#   atleast_3d
-#   average
-#   bartlett
-#   base_repr
-#   binary_repr
-#   bincount
-#   bitwise_and
-#   bitwise_count
-#   bitwise_invert
-#   bitwise_left_shift
-#   bitwise_not
-#   bitwise_or
-#   bitwise_right_shift
-#   bitwise_xor
-#   blackman
-#   block
-#   bmat
-#   bool
-#   bool_
-#   broadcast
-#   broadcast_arrays
-#   broadcast_shapes
-#   broadcast_to
-#   busday_count
-#   busday_offset
-#   busdaycalendar
-#   byte
-#   bytes_
-#   c_
-#   can_cast
-#   cbrt
-#   cdouble
-#   ceil
-#   char
-#   character
-#   choose
-#   clip
-#   clongdouble
-#   column_stack
-#   common_type
-#   complex128
-#   complex256
-#   complex64
-#   complexfloating
-#   compress
-#   concat
-#   concatenate
-#   conj
-#   conjugate
-#   convolve
-#   copy
-#   copysign
-#   copyto
-#   core
-#   corrcoef
-#   correlate
-#   cos
-#   cosh
-#   count_nonzero
-#   cov
-#   cross
-#   csingle
-#   ctypeslib
-#   cumprod
-#   cumsum
-#   cumulative_prod
-#   cumulative_sum
-#   datetime64
-#   datetime_as_string
-#   datetime_data
-#   deg2rad
-#   degrees
-#   delete
-#   diag
-#   diag_indices
-#   diag_indices_from
-#   diagflat
-#   diagonal
-#   diff
-#   digitize
-#   divide
-#   divmod
-#   double
-#   dsplit
-#   dstack
-#   dtype
-#   dtypes
-#   e
-#   ediff1d
-#   einsum
-#   einsum_path
-#   emath
-#   empty
-#   empty
-#   empty_like
-#   equal
-#   errstate
-#   euler_gamma
-#   exceptions
-#   exp
-#   exp2
-#   expand_dims
-#   expm1
-#   extract
-#   eye
-#   f2py
-#   fabs
-#   fft
-#   fill_diagonal
-#   finfo
-#   fix
-#   flatiter
-#   flatnonzero
-#   flexible
-#   flip
-#   fliplr
-#   flipud
-#   float128
-#   float16
-#   float32
-#   float64
-#   float_power
-#   floating
-#   floor
-#   floor_divide
-#   fmax
-#   fmin
-#   fmod
-#   format_float_positional
-#   format_float_scientific
-#   frexp
-#   from_dlpack
-#   frombuffer
-#   fromfile
-#   fromfunction
-#   fromiter
-#   frompyfunc
-#   fromregex
-#   fromstring
-#   full
-#   full_like
-#   gcd
-#   generic
-#   genfromtxt
-#   geomspace
-#   get_include
-#   get_printoptions
-#   getbufsize
-#   geterr
-#   geterrcall
-#   gradient
-#   greater
-#   greater_equal
-#   half
-#   hamming
-#   hanning
-#   heaviside
-#   histogram
-#   histogram2d
-#   histogram_bin_edges
-#   histogramdd
-#   hsplit
-#   hstack
-#   hypot
-#   i0
-#   identity
-#   iinfo
-#   imag
-#   index_exp
-#   indices
-#   indices
-#   inexact
-#   inf
-#   info
-#   inner
-#   insert
-#   int16
-#   int32
-#   int64
-#   int8
-#   int_
-#   intc
-#   integer
-#   interp
-#   intersect1d
-#   intp
-#   invert
-#   is_busday
-#   iscomplex
-#   iscomplexobj
-#   isdtype
-#   isfinite
-#   isfortran
-#   isin
-#   isinf
-#   isnan
-#   isnat
-#   isneginf
-#   isposinf
-#   isreal
-#   isrealobj
-#   isscalar
-#   issubdtype
-#   iterable
-#   ix_
-#   kaiser
-#   kron
-#   lcm
-#   ldexp
-#   left_shift
-#   less
-#   less_equal
-#   lexsort
-#   lib
-#   linalg
-#   linspace
-#   little_endian
-#   load
-#   loadtxt
-#   loadtxt
-#   log
-#   log10
-#   log1p
-#   log2
-#   logaddexp
-#   logaddexp2
-#   logical_and
-#   logical_not
-#   logical_or
-#   logical_xor
-#   logspace
-#   long
-#   longdouble
-#   longlong
-#   ma
-#   mask_indices
-#   matmul
-#   matrix
-#   matrix_transpose
-#   matvec
-#   max
-#   maximum
-#   may_share_memory
-#   mean
-#   median
-#   memmap
-#   meshgrid
-#   mgrid
-#   min
-#   min_scalar_type
-#   minimum
-#   mintypecode
-#   mod
-#   modf
-#   moveaxis
-#   multiply
-#   nan
-#   nan_to_num
-#   nanargmax
-#   nanargmin
-#   nancumprod
-#   nancumsum
-#   nanmax
-#   nanmean
-#   nanmedian
-#   nanmin
-#   nanpercentile
-#   nanprod
-#   nanquantile
-#   nanstd
-#   nansum
-#   nanvar
-#   ndarray
-#   ndenumerate
-#   ndim
-#   ndindex
-#   nditer
-#   negative
-#   nested_iters
-#   newaxis
-#   nextafter
-#   nonzero
-#   not_equal
-#   number
-#   object_
-#   ogrid
-#   ones
-#   ones_like
-#   outer
-#   packbits
-#   pad
-#   partition
-#   percentile
-#   permute_dims
-#   pi
-#   piecewise
-#   place
-#   poly
-#   poly1d
-#   polyadd
-#   polyder
-#   polydiv
-#   polyfit
-#   polyint
-#   polymul
-#   polynomial
-#   polysub
-#   polyval
-#   positive
-#   pow
-#   power
-#   printoptions
-#   prod
-#   promote_types
-#   ptp
-#   put_along_axis
-#   putmask
-#   quantile
-#   r_
-#   rad2deg
-#   radians
-#   random
-#   ravel
-#   ravel_multi_index
-#   real
-#   real_if_close
-#   rec
-#   recarray
-#   reciprocal
-#   record
-#   remainder
-#   repeat
-#   require
-#   resize
-#   result_type
-#   right_shift
-#   rint
-#   roll
-#   rollaxis
-#   roots
-#   rot90
-#   s_
-#   save
-#   savetxt
-#   savetxt
-#   savez
-#   savez_compressed
-#   sctypeDict
-#   searchsorted
-#   select
-#   set_printoptions
-#   setbufsize
-#   setdiff1d
-#   seterr
-#   seterrcall
-#   setxor1d
-#   shape
-#   shares_memory
-#   short
-#   show_config
-#   show_runtime
-#   sign
-#   signbit
-#   signedinteger
-#   sin
-#   sinc
-#   single
-#   sinh
-#   size
-#   sort
-#   sort_complex
-#   spacing
-#   split
-#   sqrt
-#   square
-#   squeeze
-#   stack
-#   std
-#   str_
-#   strings
-#   subtract
-#   swapaxes
-#   take_along_axis
-#   tan
-#   tanh
-#   tensordot
-#   test
-#   testing
-#   tile
-#   timedelta64
-#   trace
-#   transpose
-#   trapezoid
-#   tri
-#   tril
-#   tril_indices
-#   tril_indices_from
-#   trim_zeros
-#   triu
-#   triu_indices
-#   triu_indices_from
-#   true_divide
-#   trunc
-#   typecodes
-#   typename
-#   typing
-#   ubyte
-#   ufunc
-#   uint
-#   uint16
-#   uint32
-#   uint64
-#   uint8
-#   uintc
-#   uintp
-#   ulong
-#   ulonglong
-#   union1d
-#   unique
-#   unique_all
-#   unique_counts
-#   unique_inverse
-#   unique_values
-#   unpackbits
-#   unravel_index
-#   unsignedinteger
-#   unstack
-#   unwrap
-#   ushort
-#   vander
-#   var
-#   vdot
-#   vecdot
-#   vecmat
-#   vectorize
-#   void
-#   vsplit
-#   vstack
-#   where
-#   zeros
-#   zeros_like
+# A variable operand gives a variable that FiPy evaluates later.
+@overload
+def allequal(first: Variable[AnyUnit], second: Operand) -> Variable[NoUnit]: ...
+@overload
+def allequal(first: Operand, second: Variable[AnyUnit]) -> Variable[NoUnit]: ...
+@overload
+def allequal(first: Numeric | str | PhysicalField, second: Numeric | str | PhysicalField) -> NUMERIX.bool_: ...
+@overload
+def allclose(first: Variable[AnyUnit], second: Operand, rtol: float = 1e-05, atol: float = 1e-08) -> Variable[NoUnit]: ...
+@overload
+def allclose(first: Operand, second: Variable[AnyUnit], rtol: float = 1e-05, atol: float = 1e-08) -> Variable[NoUnit]: ...
+@overload
+def allclose(
+    first: Numeric | str | PhysicalField, second: Numeric | str | PhysicalField, rtol: float = 1e-05, atol: float = 1e-08
+) -> NUMERIX.bool_: ...
+@overload
+def all(a: Variable[AnyUnit], axis: int | None = None, out: None = None) -> Variable[NoUnit]: ...
+@overload
+def all(a: Numeric, axis: None = None, out: None = None) -> NUMERIX.bool_: ...
+@overload
+def all(a: Numeric, axis: int | None = None, out: AnyArray | None = None) -> NUMERIX.bool_ | AnyArray: ...
+@overload
+def isclose(first: CellVariable[AnyUnit], second: Operand, rtol: float = 1e-05, atol: float = 1e-08) -> CellVariable[NoUnit]: ...
+@overload
+def isclose(first: FaceVariable[AnyUnit], second: Operand, rtol: float = 1e-05, atol: float = 1e-08) -> FaceVariable[NoUnit]: ...
+@overload
+def isclose(first: Variable[AnyUnit], second: Operand, rtol: float = 1e-05, atol: float = 1e-08) -> Variable[NoUnit]: ...
+@overload
+def isclose(first: Numeric, second: Numeric, rtol: float = 1e-05, atol: float = 1e-08) -> AnyArray | NUMERIX.bool_: ...
+@overload
+def take(a: PhysicalField, indices: Numeric, axis: int = 0, fill_value: float | None = None) -> PhysicalField: ...
+@overload
+def take(
+    a: Variable[NoUnit] | Numeric, indices: Numeric, axis: int = 0, fill_value: float | None = None
+) -> AnyArray: ...
+@overload
+def take(
+    a: Variable[AnyUnit], indices: Numeric, axis: int = 0, fill_value: float | None = None
+) -> AnyArray | PhysicalField: ...
+def L1norm(arr: Numeric | Variable[NoUnit]) -> ArrayOrScalar: ...
+def L2norm(arr: Numeric | Variable[NoUnit]) -> ArrayOrScalar: ...
+def LINFnorm(arr: Numeric) -> ArrayOrScalar: ...
