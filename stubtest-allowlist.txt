@@ -1,0 +1,40 @@
+# Entries for mypy.stubtest. Each group gives the reason.
+
+# --- Stage 1 ---
+
+# The stubs keep their type aliases in fipy._typing. FiPy has no module
+# with this name.
+fipy._typing
+
+# _SparseMatrix sets "matrix = None" in the class body. Each _ScipyMatrix
+# sets its SciPy sparse matrix in __init__, so the stub gives that type.
+fipy.matrices.scipyMatrix._ScipyMatrix.matrix
+
+# The type of globalValue depends on the unit marker of the variable. The
+# stubs use a descriptor without __set__ for this. stubtest accepts only a
+# property for a read-only property at run time.
+fipy.variables.cellVariable.CellVariable.globalValue
+fipy.variables.faceVariable.FaceVariable.globalValue
+
+# The tests of FiPy are not part of its interface.
+fipy\.tests(\..*)?
+fipy\.testFiPy
+fipy\..*\.test
+
+# The changelog tool of the FiPy maintainers needs PyGithub.
+fipy.tools.changelog
+
+# --- Stage 2 ---
+
+# These solver suites and their matrices need PETSc, Trilinos, pyamgx or
+# PyAMG. The checks do not install these libraries, so stubtest cannot
+# import the modules.
+fipy.matrices.petscMatrix
+fipy.matrices.trilinosMatrix
+fipy\.solvers\.petsc(\..*)?
+fipy\.solvers\.trilinos(\..*)?
+fipy\.solvers\.pyamgx(\..*)?
+fipy\.solvers\.pyAMG\.preconditioners(\..*)?
+
+# The Mayavi daemon needs Mayavi (enthought.mayavi).
+fipy.viewers.mayaviViewer.mayaviDaemon
