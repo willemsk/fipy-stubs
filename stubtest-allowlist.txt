@@ -9,6 +9,7 @@ fipy._typing
 # _SparseMatrix sets "matrix = None" in the class body. Each _ScipyMatrix
 # sets its SciPy sparse matrix in __init__, so the stub gives that type.
 fipy.matrices.scipyMatrix._ScipyMatrix.matrix
+fipy.matrices.scipyMatrix._ScipyMeshMatrix.matrix
 
 # The type of globalValue depends on the unit marker of the variable. The
 # stubs use a descriptor without __set__ for this. stubtest accepts only a

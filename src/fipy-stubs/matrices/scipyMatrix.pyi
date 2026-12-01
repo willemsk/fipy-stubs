@@ -1,4 +1,4 @@
-from typing import overload
+from typing import TypeAlias, overload
 
 import numpy as np
 import scipy.sparse as sp
@@ -14,12 +14,15 @@ __all__: list[str] = []
 
 __docformat__: str
 
-# A matrix of the SciPy solver suite. It holds a SciPy sparse matrix. The
-# matrices that FiPy assembles hold a CSR matrix of float64. The transpose
-# can hold a CSC matrix.
+_CSR: TypeAlias = sp.csr_matrix[np.float64]
+_CSROrCSC: TypeAlias = sp.csr_matrix[np.float64] | sp.csc_matrix[np.float64]
+
+# A matrix of the SciPy solver suite. It holds a SciPy sparse matrix of
+# float64. The matrices that FiPy assembles hold a CSR matrix. The
+# transpose holds a CSC matrix.
 class _ScipyMatrix(_SparseMatrix):
-    matrix: sp.spmatrix[np.float64]
-    def __init__(self, matrix: sp.spmatrix[np.float64]) -> None: ...
+    matrix: _CSROrCSC
+    def __init__(self, matrix: _CSROrCSC) -> None: ...
     def copy(self) -> _ScipyMatrix: ...
     # One element gives a number. A slice gives a matrix.
     def __getitem__(self, index: object) -> float | _ScipyMatrix: ...
@@ -65,7 +68,7 @@ class _ScipyMatrixFromShape(_ScipyMatrix):
         cols: int,
         nonZerosPerRow: int | Numeric = 0,
         exactNonZeros: bool = False,
-        matrix: sp.spmatrix[np.float64] | None = None,
+        matrix: _CSROrCSC | None = None,
         storeZeros: bool = True,
     ) -> None: ...
 
@@ -78,7 +81,7 @@ class _ScipyBaseMeshMatrix(_ScipyMatrixFromShape):
         cols: int,
         nonZerosPerRow: int | Numeric = 0,
         exactNonZeros: bool = False,
-        matrix: sp.spmatrix[np.float64] | None = None,
+        matrix: _CSROrCSC | None = None,
         storeZeros: bool = True,
     ) -> None: ...
 
@@ -91,7 +94,7 @@ class _ScipyRowMeshMatrix(_ScipyBaseMeshMatrix):
         numberOfEquations: int = 1,
         nonZerosPerRow: int | Numeric = 0,
         exactNonZeros: bool = False,
-        matrix: sp.spmatrix[np.float64] | None = None,
+        matrix: _CSROrCSC | None = None,
         storeZeros: bool = True,
     ) -> None: ...
 
@@ -104,12 +107,14 @@ class _ScipyColMeshMatrix(_ScipyBaseMeshMatrix):
         numberOfVariables: int = 1,
         nonZerosPerRow: int | Numeric = 0,
         exactNonZeros: bool = False,
-        matrix: sp.spmatrix[np.float64] | None = None,
+        matrix: _CSROrCSC | None = None,
         storeZeros: bool = True,
     ) -> None: ...
 
-# The matrix of an equation on a mesh. Term.matrix gives this class.
+# The matrix of an equation on a mesh. Term.matrix gives this class. It
+# holds a CSR matrix.
 class _ScipyMeshMatrix(_ScipyRowMeshMatrix):
+    matrix: _CSR
     numberOfVariables: int
     def __init__(
         self,
@@ -118,7 +123,7 @@ class _ScipyMeshMatrix(_ScipyRowMeshMatrix):
         numberOfEquations: int = 1,
         nonZerosPerRow: int | Numeric = 0,
         exactNonZeros: bool = False,
-        matrix: sp.spmatrix[np.float64] | None = None,
+        matrix: _CSR | None = None,
         storeZeros: bool = True,
     ) -> None: ...
     @overload  # type: ignore[override]
