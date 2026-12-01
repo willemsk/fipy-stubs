@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fipy-stubs"
+version = "4.0.3.0.dev0"
+description = "Type stubs for FiPy, the finite-volume PDE solver of NIST"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26"]
+classifiers = [
+    "Typing :: Stubs Only",
+    "Programming Language :: Python :: 3",
+]
+
+[dependency-groups]
+dev = [
+    "fipy==4.0.3",
+    "scipy",
+    "matplotlib",
+    "mypy",
+    "pyright[nodejs]",
+    "ruff",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fipy-stubs"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/fipy-stubs", "README.md"]
+
+[tool.hatch.build]
+# The editable install puts src/ on the path, so that mypy and pyright find
+# src/fipy-stubs during development.
+dev-mode-dirs = ["src"]
