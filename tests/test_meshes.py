@@ -150,7 +150,8 @@ def test_mesh_arithmetic() -> None:
     assert isinstance(2 * block, Mesh)
     with pytest.raises(expected_exception=NotImplementedError):
         assert_never(2 * mesh)
-    with pytest.raises(expected_exception=ValueError):
+    # NumPy 2.4 gives ValueError, and older NumPy gives IndexError.
+    with pytest.raises(expected_exception=(ValueError, IndexError)):
         assert_never(2 * plane)
 
 
