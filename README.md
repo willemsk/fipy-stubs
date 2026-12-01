@@ -19,3 +19,8 @@ counts the parameters, returns and variables that have no complete type. A
 type is not complete if it is missing, or if it contains `Incomplete` or
 `Any`. `pyright --verifytypes` does not examine stub packages, so this
 package does not use it.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE). The stubs describe the interface of FiPy, so
+[`NOTICE-FiPy.rst`](NOTICE-FiPy.rst) also gives the terms of use of FiPy.

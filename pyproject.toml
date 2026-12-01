@@ -8,6 +8,8 @@ version = "4.0.3.0.dev0"
 description = "Type stubs for FiPy, the finite-volume PDE solver of NIST"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE-FiPy.rst"]
 dependencies = ["numpy>=1.26"]
 classifiers = [
     "Typing :: Stubs Only",
@@ -28,7 +30,7 @@ dev = [
 packages = ["src/fipy-stubs"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/fipy-stubs", "README.md"]
+include = ["src/fipy-stubs", "README.md", "LICENSE", "NOTICE-FiPy.rst"]
 
 [tool.hatch.build]
 # The editable install puts src/ on the path, so that mypy and pyright find
