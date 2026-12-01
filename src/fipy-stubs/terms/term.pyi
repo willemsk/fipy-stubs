@@ -1,40 +1,210 @@
-from _typeshed import Incomplete
+from collections.abc import Callable, Sequence
+from typing import Literal, TypeAlias, TypeVar, overload
 
-__all__ = ['Term']
+import numpy as np
+from typing_extensions import Self
+
+from fipy._typing import AnyArray, AnyUnit, FloatArray, Numeric
+from fipy.boundaryConditions.boundaryCondition import BoundaryCondition
+from fipy.matrices.scipyMatrix import _ScipyMeshMatrix
+from fipy.matrices.sparseMatrix import _SparseMatrix
+from fipy.solvers.solver import Solver
+from fipy.terms.binaryTerm import _BinaryTerm
+from fipy.terms.coupledBinaryTerm import _CoupledBinaryTerm
+from fipy.tools.dimensions.physicalField import PhysicalField
+from fipy.variables.cellVariable import CellVariable
+from fipy.variables.variable import Variable
+
+__all__ = ["Term"]
+
+_U = TypeVar("_U", bound=AnyUnit)
+_R = TypeVar("_R")
+
+# A coefficient of a term: a number, an array or a variable.
+_Coeff: TypeAlias = Numeric | Variable[AnyUnit] | PhysicalField
+# FiPy calls residualFn(var, matrix, RHSvector) for the residual vector and
+# for its norm.
+_ResidualFn: TypeAlias = Callable[[CellVariable[AnyUnit], _SparseMatrix, AnyArray], _R]
+# Something that FiPy can add to a term. FiPy makes a source term from a
+# number, an array or a variable.
+_TermOperand: TypeAlias = Term | Numeric | Variable[AnyUnit]
 
 class Term:
-    coeff: Incomplete
-    geomCoeff: Incomplete
-    var: Incomplete
-    def __init__(self, coeff: float = 1.0, var=None) -> None: ...
-    def copy(self): ...
-    def solve(self, var=None, solver=None, boundaryConditions=(), dt=None) -> None: ...
-    residualVector: Incomplete
-    errorVector: Incomplete
-    def sweep(self, var=None, solver=None, boundaryConditions=(), dt=None, underRelaxation=None, residualFn=None, cacheResidual: bool = False, cacheError: bool = False): ...
-    def justResidualVector(self, var=None, solver=None, boundaryConditions=(), dt=None, underRelaxation=None, residualFn=None): ...
-    def residualVectorAndNorm(self, var=None, solver=None, boundaryConditions=(), dt=None, underRelaxation=None, residualFn=None): ...
-    def justErrorVector(self, var=None, solver=None, boundaryConditions=(), dt: float = 1.0, underRelaxation=None, residualFn=None): ...
+    coeff: _Coeff | Sequence[_Coeff]
+    # FiPy computes the geometric coefficient when it builds the matrix.
+    geomCoeff: object
+    var: CellVariable[AnyUnit] | None
+    residualVector: FloatArray | None
+    errorVector: CellVariable[AnyUnit]
+    # Term itself raises AbstractBaseClassError. Make an instance of a
+    # subclass, for example DiffusionTerm.
+    def __init__(self, coeff: _Coeff | Sequence[_Coeff] = 1.0, var: CellVariable[AnyUnit] | None = None) -> None: ...
+    def copy(self) -> Self: ...
+    def solve(
+        self,
+        var: CellVariable[AnyUnit] | None = None,
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float | None = None,
+    ) -> None: ...
+    # sweep gives the norm of the residual before the solution, or the
+    # result of residualFn.
+    @overload
+    def sweep(
+        self,
+        var: CellVariable[AnyUnit] | None = None,
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float | None = None,
+        underRelaxation: float | None = None,
+        residualFn: None = None,
+        cacheResidual: bool = False,
+        cacheError: bool = False,
+    ) -> np.float64: ...
+    @overload
+    def sweep(
+        self,
+        var: CellVariable[AnyUnit] | None = None,
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float | None = None,
+        underRelaxation: float | None = None,
+        *,
+        residualFn: _ResidualFn[_R],
+        cacheResidual: bool = False,
+        cacheError: bool = False,
+    ) -> _R: ...
+    @overload
+    def justResidualVector(
+        self,
+        var: CellVariable[AnyUnit] | None = None,
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float | None = None,
+        underRelaxation: float | None = None,
+        residualFn: None = None,
+    ) -> FloatArray: ...
+    @overload
+    def justResidualVector(
+        self,
+        var: CellVariable[AnyUnit] | None = None,
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float | None = None,
+        underRelaxation: float | None = None,
+        *,
+        residualFn: _ResidualFn[_R],
+    ) -> _R: ...
+    @overload
+    def residualVectorAndNorm(
+        self,
+        var: CellVariable[AnyUnit] | None = None,
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float | None = None,
+        underRelaxation: float | None = None,
+        residualFn: None = None,
+    ) -> tuple[FloatArray, np.float64]: ...
+    @overload
+    def residualVectorAndNorm(
+        self,
+        var: CellVariable[AnyUnit] | None = None,
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float | None = None,
+        underRelaxation: float | None = None,
+        *,
+        residualFn: _ResidualFn[AnyArray],
+    ) -> tuple[AnyArray, np.float64]: ...
+    # The error vector is a copy of the solution variable.
+    @overload
+    def justErrorVector(
+        self,
+        var: CellVariable[_U],
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float = 1.0,
+        underRelaxation: float | None = None,
+        residualFn: _ResidualFn[AnyArray] | None = None,
+    ) -> CellVariable[_U]: ...
+    @overload
+    def justErrorVector(
+        self,
+        var: None = None,
+        solver: Solver | None = None,
+        boundaryConditions: Sequence[BoundaryCondition] = (),
+        dt: float = 1.0,
+        underRelaxation: float | None = None,
+        residualFn: _ResidualFn[AnyArray] | None = None,
+    ) -> CellVariable[AnyUnit]: ...
     def cacheMatrix(self) -> None: ...
+    # FiPy gives None, with a warning, if you did not call cacheMatrix()
+    # and then solve(), sweep() or justResidualVector(). The stub does not
+    # include None, because that use is an error. With the SciPy suite the
+    # matrix is a _ScipyMeshMatrix.
     @property
-    def matrix(self): ...
+    def matrix(self) -> _ScipyMeshMatrix: ...
     def cacheRHSvector(self) -> None: ...
+    # The same rule applies: call cacheRHSvector() first.
     @property
-    def RHSvector(self): ...
-    def getDefaultSolver(self, var=None, solver=None, *args, **kwargs): ...
-    def __add__(self, other): ...
-    __radd__ = __add__
-    def __neg__(self) -> None: ...
-    def __pos__(self): ...
-    def __sub__(self, other): ...
-    def __rsub__(self, other): ...
-    def __eq__(self, other): ...
-    __hash__: Incomplete
-    def __mul__(self, other) -> None: ...
-    __rmul__ = __mul__
-    def __truediv__(self, other): ...
-    __div__ = __truediv__
-    def __and__(self, other): ...
-    __rand__ = __and__
+    def RHSvector(self) -> FloatArray: ...
+    def getDefaultSolver(
+        self, var: CellVariable[AnyUnit] | None = None, solver: Solver | None = None, *args: object, **kwargs: object
+    ) -> Solver: ...
+    # The operators build equations. A term plus 0 gives the same term. A
+    # term plus another term, a number or a variable gives a _BinaryTerm.
+    # A float that is 0 at run time also gives the same term, so a float
+    # gives a union. "==" moves the right side to the left side, so it
+    # gives an equation and not a bool.
+    @overload
+    def __add__(self, other: Literal[0]) -> Self: ...
+    @overload
+    def __add__(self, other: Term | AnyArray | Variable[AnyUnit]) -> _BinaryTerm: ...
+    @overload
+    def __add__(self, other: _TermOperand) -> Self | _BinaryTerm: ...
+    @overload
+    def __radd__(self, other: Literal[0]) -> Self: ...
+    @overload
+    def __radd__(self, other: Term | AnyArray | Variable[AnyUnit]) -> _BinaryTerm: ...
+    @overload
+    def __radd__(self, other: _TermOperand) -> Self | _BinaryTerm: ...
+    # Term raises NotImplementedError. Each subclass gives a new term of its
+    # own class.
+    def __neg__(self) -> Self: ...
+    def __pos__(self) -> Self: ...
+    @overload
+    def __sub__(self, other: Literal[0]) -> Self: ...
+    @overload
+    def __sub__(self, other: Term | AnyArray | Variable[AnyUnit]) -> _BinaryTerm: ...
+    @overload
+    def __sub__(self, other: _TermOperand) -> Self | _BinaryTerm: ...
+    @overload
+    def __rsub__(self, other: Literal[0]) -> Self: ...
+    @overload
+    def __rsub__(self, other: AnyArray | Variable[AnyUnit]) -> _BinaryTerm: ...
+    @overload
+    def __rsub__(self, other: _TermOperand) -> Self | _BinaryTerm: ...
+    @overload  # type: ignore[override]
+    def __eq__(self, other: Literal[0]) -> Self: ...
+    @overload
+    def __eq__(self, other: Term | AnyArray | Variable[AnyUnit]) -> _BinaryTerm: ...
+    @overload
+    def __eq__(self, other: _TermOperand) -> Self | _BinaryTerm: ...
+    def __hash__(self) -> int: ...
+    # Only an int or a float can multiply or divide a term. Term raises
+    # NotImplementedError, and _CoupledBinaryTerm too.
+    def __mul__(self, other: float) -> Self: ...
+    def __rmul__(self, other: float) -> Self: ...
+    def __truediv__(self, other: float) -> Self: ...
+    def __div__(self, other: float) -> Self: ...
+    # "&" couples two equations. "&" with 0 gives the same term.
+    @overload
+    def __and__(self, other: Term) -> _CoupledBinaryTerm: ...
+    @overload
+    def __and__(self, other: Literal[0]) -> Self: ...
+    @overload
+    def __rand__(self, other: Term) -> _CoupledBinaryTerm: ...
+    @overload
+    def __rand__(self, other: Literal[0]) -> Self: ...
 
 class __Term(Term): ...

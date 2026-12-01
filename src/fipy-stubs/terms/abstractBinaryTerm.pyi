@@ -1,14 +1,17 @@
-from _typeshed import Incomplete
-from fipy.terms import ExplicitVariableError as ExplicitVariableError
+from typing_extensions import Self
+
 from fipy.terms.nonDiffusionTerm import _NonDiffusionTerm
-from fipy.terms.term import Term as Term
+from fipy.terms.term import Term
+
+__all__: list[str] = []
 
 __docformat__: str
 
 class _AbstractBinaryTerm(Term):
-    term: Incomplete
-    other: Incomplete
-    def __init__(self, term, other) -> None: ...
-    def __neg__(self): ...
+    term: Term
+    other: Term
+    # FiPy makes an explicit source term from an operand that is not a term.
+    def __init__(self, term: Term, other: object) -> None: ...
+    def __neg__(self) -> Self: ...
 
 class __NonDiffusionTerm(_NonDiffusionTerm): ...

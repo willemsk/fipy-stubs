@@ -1,9 +1,9 @@
-from _typeshed import Incomplete
 from fipy.terms.explicitSourceTerm import _ExplicitSourceTerm
+from fipy.terms.term import Term
 
-__all__ = ['ResidualTerm']
+__all__ = ["ResidualTerm"]
 
 class ResidualTerm(_ExplicitSourceTerm):
-    equation: Incomplete
-    underRelaxation: Incomplete
-    def __init__(self, equation, underRelaxation: float = 1.0) -> None: ...
+    equation: Term
+    underRelaxation: float
+    def __init__(self, equation: Term, underRelaxation: float = 1.0) -> None: ...

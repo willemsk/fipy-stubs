@@ -5,17 +5,18 @@ from fipy.terms import *
 from fipy.tools import *
 from fipy.variables import *
 from fipy.viewers import *
-from _typeshed import Incomplete
 from fipy.tools import parallelComm as parallelComm
 from fipy.tools.logging import environment as environment
 
 __docformat__: str
-__version__: Incomplete
-input_original = input
+__version__: str
 
-def mpi_input(prompt: str = ''): ...
-input = mpi_input
-input = input_original
+def input_original(prompt: object = "", /) -> str: ...
 
-def doctest_raw_input(prompt): ...
-def test(*args, **kwargs) -> None: ...
+# In parallel, FiPy replaces input with a function that reads on
+# processor 0 only. In serial, input is the built-in function.
+def input(prompt: object = "", /) -> str: ...
+def doctest_raw_input(prompt: str) -> str: ...
+
+# test runs the tests of FiPy. The arguments go to the test command.
+def test(*args: object, **kwargs: object) -> None: ...
