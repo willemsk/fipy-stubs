@@ -67,6 +67,25 @@ def test_viewer_selects_a_viewer_for_the_mesh(tmp_path: Path) -> None:
     dummy.plot()
 
 
+def test_viewers_take_a_list_that_you_keep() -> None:
+    mesh = Grid1D(nx=4, dx=1.0)
+    first = CellVariable(mesh=mesh, value=1.0, name="first")
+    second = CellVariable(mesh=mesh, value=2.0, name="second")
+    flux = FaceVariable(mesh=mesh, value=3.0, name="flux")
+    # A list is invariant, so these calls need a type variable in the stubs.
+    cells = [first, second]
+    assert isinstance(Viewer(vars=cells), Matplotlib1DViewer)
+    assert isinstance(MatplotlibViewer(vars=cells), Matplotlib1DViewer)
+    lines = Matplotlib1DViewer(vars=cells)
+    assert len(lines.vars) == 2
+    both = [first, flux]
+    assert isinstance(TSVViewer(vars=both), TSVViewer)
+    viewers = [Matplotlib1DViewer(vars=first), Matplotlib1DViewer(vars=second)]
+    multi = MultiViewer(viewers=viewers)
+    assert len(multi.viewers) == 2
+    multi.plot()
+
+
 def test_matplotlib_1d_viewer() -> None:
     mesh = Grid1D(nx=4, dx=1.0)
     phi = CellVariable(mesh=mesh, value=[1.0, 2.0, 3.0, 4.0], name="phi")

@@ -4,8 +4,8 @@ from matplotlib.axes import Axes
 
 from fipy._typing import IntArray
 from fipy.viewers.matplotlibViewer.abstractMatplotlib2DViewer import AbstractMatplotlib2DViewer
-from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _Figaspect, _MeshVars
-from fipy.viewers.viewer import _Limit
+from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _Figaspect, _MeshVarT
+from fipy.viewers.viewer import _Limit, _OneOrMore
 
 __all__ = ["MatplotlibVectorViewer"]
 
@@ -15,7 +15,7 @@ class MatplotlibVectorViewer(AbstractMatplotlib2DViewer):
     # sparsity is the maximum number of arrows. scale goes to Axes.quiver.
     def __init__(
         self,
-        vars: _MeshVars,
+        vars: _OneOrMore[_MeshVarT],
         title: str | None = None,
         scale: float | None = None,
         sparsity: int | None = None,

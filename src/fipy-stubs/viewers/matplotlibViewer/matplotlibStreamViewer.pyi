@@ -8,8 +8,8 @@ from fipy._typing import AnyUnit
 from fipy.variables.cellVariable import CellVariable
 from fipy.variables.faceVariable import FaceVariable
 from fipy.viewers.matplotlibViewer.abstractMatplotlib2DViewer import AbstractMatplotlib2DViewer
-from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _Figaspect, _MeshVars
-from fipy.viewers.viewer import _Limit
+from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _Figaspect, _MeshVarT
+from fipy.viewers.viewer import _Limit, _OneOrMore
 
 __all__ = ["MatplotlibStreamViewer"]
 
@@ -19,7 +19,7 @@ __all__ = ["MatplotlibStreamViewer"]
 class MatplotlibStreamViewer(AbstractMatplotlib2DViewer):
     def __init__(
         self,
-        vars: _MeshVars,
+        vars: _OneOrMore[_MeshVarT],
         title: str | None = None,
         log: bool = False,
         limits: Mapping[str, _Limit] = {},

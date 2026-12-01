@@ -5,8 +5,8 @@ from matplotlib.lines import Line2D
 
 from fipy._typing import AnyUnit
 from fipy.variables.cellVariable import CellVariable
-from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import AbstractMatplotlibViewer, _CellVars
-from fipy.viewers.viewer import _Limit
+from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import AbstractMatplotlibViewer, _CellVarT
+from fipy.viewers.viewer import _Limit, _OneOrMore
 
 __all__ = ["Matplotlib1DViewer"]
 
@@ -15,7 +15,7 @@ class Matplotlib1DViewer(AbstractMatplotlibViewer):
     # gives no legend.
     def __init__(
         self,
-        vars: _CellVars,
+        vars: _OneOrMore[_CellVarT],
         title: str | None = None,
         xlog: bool = False,
         ylog: bool = False,
