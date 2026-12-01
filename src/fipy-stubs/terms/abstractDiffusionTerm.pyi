@@ -14,8 +14,9 @@ __docformat__: str
 
 class _AbstractDiffusionTerm(_UnaryTerm):
     # FiPy keeps the coefficients in a list. One coefficient gives a second
-    # order term. Two coefficients give a fourth order term.
-    coeff: list[_Coeff]
+    # order term. Two coefficients give a fourth order term. Without a
+    # coefficient, or with a tuple of coefficients, FiPy keeps the tuple.
+    coeff: list[_Coeff] | tuple[_Coeff, ...]
     constraintL: dict[str, object]
     constraintB: dict[str, object]
     order: int

@@ -3,7 +3,6 @@ from typing import overload
 from typing_extensions import Never, TypeVar
 
 from fipy._typing import AnyUnit, NoUnit, Numeric, Operand, UnitLike
-from fipy.terms.binaryTerm import _BinaryTerm
 from fipy.terms.term import Term
 from fipy.tools.dimensions.physicalField import PhysicalField
 from fipy.variables.cellVariable import CellVariable
@@ -46,9 +45,10 @@ class FaceVariable(MeshVariable[_U_co]):
     # CellVariable with a FaceVariable: "==" and "!=" give False, and the
     # other operators raise TypeError. mypy cannot match these overloads
     # with self types to the overloads of Variable, so some lines silence
-    # the "override", "overload-overlap" and "misc" errors.
+    # the "override", "overload-overlap" and "misc" errors. A term gives
+    # TypeError, because a FaceVariable cannot be a source.
     @overload
-    def __add__(self, other: Term) -> _BinaryTerm: ...
+    def __add__(self, other: Term) -> Never: ...
     @overload
     def __add__(self, other: CellVariable[AnyUnit]) -> Never: ...
     @overload
@@ -56,7 +56,7 @@ class FaceVariable(MeshVariable[_U_co]):
     @overload
     def __add__(self, other: Operand) -> FaceVariable[AnyUnit]: ...
     @overload
-    def __sub__(self, other: Term) -> _BinaryTerm: ...
+    def __sub__(self, other: Term) -> Never: ...
     @overload
     def __sub__(self, other: CellVariable[AnyUnit]) -> Never: ...
     @overload
@@ -81,7 +81,7 @@ class FaceVariable(MeshVariable[_U_co]):
     def __pow__(self: FaceVariable[NoUnit], other: Numeric | Variable[NoUnit]) -> FaceVariable[NoUnit]: ...
     @overload
     def __pow__(self, other: Operand) -> FaceVariable[AnyUnit]: ...
-    @overload
+    @overload  # type: ignore[override]
     def __mod__(self, other: CellVariable[AnyUnit]) -> Never: ...
     @overload
     def __mod__(self: FaceVariable[NoUnit], other: Numeric | Variable[NoUnit]) -> FaceVariable[NoUnit]: ...
@@ -118,11 +118,11 @@ class FaceVariable(MeshVariable[_U_co]):
     @overload  # type: ignore[override]
     def __eq__(self, other: CellVariable[AnyUnit]) -> bool: ...  # type: ignore[overload-overlap]
     @overload
-    def __eq__(self, other: Operand) -> FaceVariable[NoUnit]: ...
+    def __eq__(self, other: Operand | Term) -> FaceVariable[NoUnit]: ...
     @overload  # type: ignore[override]
     def __ne__(self, other: CellVariable[AnyUnit]) -> bool: ...  # type: ignore[overload-overlap]
     @overload
-    def __ne__(self, other: Operand) -> FaceVariable[NoUnit]: ...
+    def __ne__(self, other: Operand | Term) -> FaceVariable[NoUnit]: ...
     @overload
     def __gt__(self, other: CellVariable[AnyUnit]) -> Never: ...  # type: ignore[misc]
     @overload
@@ -131,11 +131,11 @@ class FaceVariable(MeshVariable[_U_co]):
     def __ge__(self, other: CellVariable[AnyUnit]) -> Never: ...  # type: ignore[misc]
     @overload
     def __ge__(self, other: Operand) -> FaceVariable[NoUnit]: ...
-    @overload
+    @overload  # type: ignore[override]
     def __and__(self, other: CellVariable[AnyUnit]) -> Never: ...
     @overload
     def __and__(self, other: Operand) -> FaceVariable[NoUnit]: ...
-    @overload
+    @overload  # type: ignore[override]
     def __or__(self, other: CellVariable[AnyUnit]) -> Never: ...
     @overload
     def __or__(self, other: Operand) -> FaceVariable[NoUnit]: ...

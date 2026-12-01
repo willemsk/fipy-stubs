@@ -6,7 +6,7 @@ from fipy._typing import AnyArray, AnyUnit, NoUnit, Numeric, Operand, UnitLike
 from fipy.boundaryConditions.constraint import Constraint
 from fipy.meshes.abstractMesh import AbstractMesh
 from fipy.terms.binaryTerm import _BinaryTerm
-from fipy.terms.term import Term
+from fipy.terms.term import Term, _NoNegTerm
 from fipy.tools.dimensions.physicalField import PhysicalField
 from fipy.variables.faceVariable import FaceVariable
 from fipy.variables.meshVariable import MeshVariable, _ReadOnlyMeshValue
@@ -115,6 +115,8 @@ class CellVariable(MeshVariable[_U_co]):
     @overload
     def __add__(self, other: Operand) -> CellVariable[AnyUnit]: ...
     @overload  # type: ignore[override]
+    def __sub__(self, other: _NoNegTerm) -> Never: ...
+    @overload
     def __sub__(self, other: Term) -> _BinaryTerm: ...
     @overload
     def __sub__(self, other: FaceVariable[AnyUnit]) -> Never: ...
@@ -177,11 +179,11 @@ class CellVariable(MeshVariable[_U_co]):
     @overload  # type: ignore[override]
     def __eq__(self, other: FaceVariable[AnyUnit]) -> bool: ...  # type: ignore[overload-overlap]
     @overload
-    def __eq__(self, other: Operand) -> CellVariable[NoUnit]: ...
+    def __eq__(self, other: Operand | Term) -> CellVariable[NoUnit]: ...
     @overload  # type: ignore[override]
     def __ne__(self, other: FaceVariable[AnyUnit]) -> bool: ...  # type: ignore[overload-overlap]
     @overload
-    def __ne__(self, other: Operand) -> CellVariable[NoUnit]: ...
+    def __ne__(self, other: Operand | Term) -> CellVariable[NoUnit]: ...
     @overload  # type: ignore[override]
     def __gt__(self, other: FaceVariable[AnyUnit]) -> Never: ...  # type: ignore[misc]
     @overload

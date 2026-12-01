@@ -3,11 +3,12 @@
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
+import pytest
 from fipy import CellVariable, FaceVariable, Grid1D, Variable
 from fipy.tools import numerix
 from fipy.tools.dimensions.physicalField import PhysicalField
 from numpy.typing import NDArray
-from typing_extensions import assert_type
+from typing_extensions import assert_never, assert_type
 
 if TYPE_CHECKING:
     from fipy._typing import AnyUnit  # noqa: F401
@@ -133,3 +134,25 @@ def test_numerix_wrappers() -> None:
     # numerix gives the NumPy functions that FiPy does not change. Their
     # types come from the stubs of NumPy, so they change with NumPy.
     assert numerix.linspace is np.linspace
+
+
+def test_operators_without_a_reflected_form() -> None:
+    mesh = Grid1D(nx=3, dx=1.0)
+    c = CellVariable(mesh=mesh, value=[1.0, 2.0, 3.0])
+    v = Variable(value=2.0)
+    # FiPy has no __rmod__, __rand__ and __ror__, so a mesh variable must be
+    # on the left side.
+    assert_type(c % v, CellVariable)
+    assert isinstance(c % v, CellVariable)
+    with pytest.raises(expected_exception=TypeError):
+        assert_never(v % c)
+    with pytest.raises(expected_exception=TypeError):
+        assert_never(Variable(value=True) & (c > 0))
+    with pytest.raises(expected_exception=TypeError):
+        assert_never(Variable(value=True) | (c > 0))
+    vector = CellVariable(mesh=mesh, value=1.0, rank=1)
+    assert_type(vector.dot(other=Variable(value=[2.0])), CellVariable)
+    # With a mesh variable, Variable.dot gives NotImplemented and no
+    # variable. assert_never then raises AssertionError.
+    with pytest.raises(expected_exception=AssertionError):
+        assert_never(Variable(value=[2.0]).dot(other=vector))

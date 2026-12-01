@@ -8,6 +8,7 @@ from fipy.matrices.sparseMatrix import _SparseMatrix
 from fipy.solvers.convergence import ConvergenceBase
 from fipy.solvers.preconditioner import Preconditioner
 from fipy.variables.cellVariable import CellVariable
+from fipy.variables.coupledCellVariable import _CoupledCellVariable
 
 __all__ = [
     "SolverConvergenceWarning",
@@ -62,10 +63,11 @@ class Solver:
     tolerance: float
     iterations: int
     preconditioner: Preconditioner | None
-    # FiPy sets these attributes when a term solves an equation.
-    var: CellVariable[AnyUnit]
+    # FiPy sets these attributes when a term solves an equation. For
+    # coupled equations, var and RHSvector are _CoupledCellVariable objects.
+    var: CellVariable[AnyUnit] | _CoupledCellVariable
     matrix: _SparseMatrix
-    RHSvector: AnyArray
+    RHSvector: AnyArray | _CoupledCellVariable
     convergence: ConvergenceBase
     # Solver itself raises NotImplementedError. Make an instance of a
     # subclass, for example LinearLUSolver.
