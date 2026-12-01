@@ -1,8 +1,4 @@
-from .iluPreconditioner import *
-from .jacobiPreconditioner import *
+from .iluPreconditioner import ILUPreconditioner as ILUPreconditioner
+from .jacobiPreconditioner import JacobiPreconditioner as JacobiPreconditioner
 
-__all__ = ['ILUPreconditioner', 'JacobiPreconditioner']
-
-# Names in __all__ with no definition:
-#   ILUPreconditioner
-#   JacobiPreconditioner
+__all__ = ["ILUPreconditioner", "JacobiPreconditioner"]
