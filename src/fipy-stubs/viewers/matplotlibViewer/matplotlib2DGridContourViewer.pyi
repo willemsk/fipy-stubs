@@ -6,9 +6,9 @@ from matplotlib.colors import Colormap
 from fipy._typing import AnyUnit
 from fipy.variables.cellVariable import CellVariable
 from fipy.viewers.matplotlibViewer.abstractMatplotlib2DViewer import AbstractMatplotlib2DViewer
-from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _CellVars, _Colorbar, _Figaspect
+from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _CellVarT, _Colorbar, _Figaspect
 from fipy.viewers.matplotlibViewer.matplotlib2DContourViewer import _Levels
-from fipy.viewers.viewer import _Limit
+from fipy.viewers.viewer import _Limit, _OneOrMore
 
 __all__ = ["Matplotlib2DGridContourViewer"]
 
@@ -16,7 +16,7 @@ __all__ = ["Matplotlib2DGridContourViewer"]
 class Matplotlib2DGridContourViewer(AbstractMatplotlib2DViewer):
     def __init__(
         self,
-        vars: _CellVars,
+        vars: _OneOrMore[_CellVarT],
         title: str | None = None,
         limits: Mapping[str, _Limit] = {},
         cmap: str | Colormap | None = None,

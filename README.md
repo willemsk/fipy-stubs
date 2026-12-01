@@ -57,10 +57,20 @@ are `Incomplete`.
   `CellVariable + 1` gives a `CellVariable`, and `c > 0` gives a
   `CellVariable` of bools, not a bool.
 - `TransientTerm() == DiffusionTerm()` gives a `_BinaryTerm`, which is an
-  equation. `eq1 & eq2` gives a `_CoupledBinaryTerm`.
+  equation. `eq1 & eq2` gives a `_CoupledBinaryTerm`. `c == DiffusionTerm()`
+  gives a variable of bools and not an equation, so put the term first.
+- Coupled equations give a `_CoupledCellVariable` for the error vector, the
+  right side and the arguments of `residualFn`. It is not a `CellVariable`.
+- A mesh plus a vector gives the class that FiPy makes, for example the
+  same uniform grid. A mesh plus a mesh gives `Mesh1D`, `Mesh2D` or `Mesh`.
 - `Grid1D`, `Grid2D` and the other factories give a uniform grid for
   scalar spacings and a non-uniform grid for a list of spacings. For a
   NumPy array, the result is a union of the two classes.
+- In a non-uniform grid, an axis with a scalar spacing needs its number of
+  cells. For example, `Grid2D(dx=[1.0, 2.0])` needs `ny`.
+- The stubs give `Never` for an operation that always fails in FiPy
+  4.0.3. A type checker then marks the code after it as unreachable. The
+  list of defects below gives these operations.
 - `fipy.solvers` describes the SciPy suite. FiPy selects this suite when
   PETSc and Trilinos are not installed.
 - `numerix` gives the types of NumPy for the functions that FiPy does not
@@ -83,19 +93,40 @@ if TYPE_CHECKING:
 Types that are not precise:
 
 - The stubs use `NDArray[Any]` where the dtype follows the values of the
-  user. Stage 1 has 113 places that are not complete, and most of them
+  user. Stage 1 has 117 places that are not complete, and most of them
   have this type. `scripts/count_untyped.py` counts them.
+- An index, and `sum`, `max`, `min` and `std` with an axis, give a
+  `Variable`. FiPy gives a `CellVariable` or a `FaceVariable` if the
+  result keeps the mesh axis, for example `c.grad[0]`. The rank of the
+  variable selects the class, so the stubs cannot know it. Use
+  `isinstance` to get the class.
+- `c.unit = "m"` gives a unit to a variable. The type of `c` does not
+  change, so a type checker still gives a NumPy array for `c.value`.
+  Make the variable with a unit instead.
+- `numerix.max`, `numerix.min`, `numerix.amax` and `numerix.amin` are the
+  functions of NumPy. With a variable, they raise `TypeError`, but the
+  stubs of NumPy accept the variable. Use `c.max()` and `c.min()`.
+- `DiffusionTerm()` without a coefficient, and a tuple of coefficients,
+  keep a tuple. Then `*` and `/` raise `TypeError`. The stubs cannot see
+  the difference with a list.
+- The overloads of the grid factories for a non-uniform grid take the
+  number of cells as a keyword. In `CylindricalGrid2D`, they use one set
+  of names: `dr`, `dz`, `nr` and `nz`, or `dx`, `dy`, `nx` and `ny`.
+  FiPy also accepts a positional number and a mix of the two sets.
+- `sum()` of matrices does not type-check, because the stubs accept only
+  the number 0 in `matrix + number`. Use `functools.reduce` with
+  `operator.add`.
 - `np.exp(c)` and `np.ones(3) + c` give a variable at run time, but the
   stubs of NumPy give an array. Use `numerix.exp(c)` and `c + np.ones(3)`.
 - A ufunc of `numerix` without a variable argument has the types of NumPy.
   For a scalar, NumPy gives no precise type.
 - The VTK viewers keep tvtk objects, so `VTKViewer.dataset` and
   `VTKViewer.raw()` are `Incomplete`.
-- The stubs have 77 `# type: ignore` comments: 42 "override", 20
-  "overload-overlap", 13 "misc" and 2 "assignment". Most of them are for
+- The stubs have 92 `# type: ignore` comments: 53 "override", 19
+  "overload-overlap", 17 "misc" and 3 "assignment". Most of them are for
   the overloaded operators of the variables, for example `__eq__` that
-  gives a variable, and for subclasses that narrow a type. Nobody has
-  examined each one again.
+  gives a variable, and for subclasses that narrow a type or give
+  `Never`. Nobody has examined each one again.
 
 Parts that the tests do not run:
 
@@ -122,6 +153,34 @@ Defects of FiPy 4.0.3 that the stubs and the tests show:
 - `numerix.maximum(0, c)` and the other ufuncs with two arguments give
   `NotImplemented` if only the second argument is a `CellVariable` or a
   `FaceVariable`. Put the variable first.
+- `Variable` has no reflected `%`, `&` and `|`. So `v % c`, `v & c` and
+  `v | c` raise `TypeError` if `c` is a `CellVariable` or a
+  `FaceVariable`. The stubs give `Never`. `v.dot(c)` gives
+  `NotImplemented` and no error, and the stubs give that type.
+- If `f` is a `FaceVariable`, then `f + term`, `f - term`, `term + f`,
+  `term - f` and `term == f` raise `TypeError`. The stubs give `Never`.
+- `AdvectionTerm`, `FirstOrderAdvectionTerm` and `ResidualTerm` cannot
+  make a negative copy. So `-term`, `factor * term`, `other - term` and
+  `other == term` raise `TypeError`. The stubs give `Never`.
+- `copy()` of an equation, of coupled equations, of the advection terms
+  and of `ResidualTerm` raises `TypeError`. `factor * (eq1 & eq2)` raises
+  `NotImplementedError`. The stubs give `Never`.
+- `factor * mesh` raises an error for each mesh, except a 3D `Mesh`. Use
+  `mesh * factor`. The stubs give `Never`.
+- These properties raise an error, and the stubs give `Never`:
+  - `scale` of `UniformGrid2D` and `UniformGrid3D`.
+  - `cellToFaceDistanceVectors` and `cellDistanceVectors` of the uniform
+    grids.
+  - `scaledFaceToCellDistances` of `UniformGrid1D` and `UniformGrid3D`.
+  - `physicalShape` of `Tri2D` and `SkewedGrid2D`.
+- A grid factory with a scalar `PhysicalField` spacing raises
+  `TypeError`. An array of spacings with a unit is correct.
+- `numerix.sum` raises `AttributeError` for a list, and `TypeError` for a
+  NumPy scalar or a bool. The stubs do not accept a list, and give `Never`
+  for the other values. `numerix.take` raises `TypeError` for a number.
+- A `CylindricalGrid1D` or a `SphericalGrid1D` from a list of spacings
+  keeps the list. Then `mesh * factor` and `mesh / factor` raise an
+  error. Give a NumPy array of spacings instead.
 - A matplotlib viewer without a title has the title `None`.
 - `MultiViewer` does not call `AbstractViewer.__init__`, so it has no
   `vars`, `title` or `limits` at run time. The stubs still give them,

@@ -2,17 +2,20 @@ from collections.abc import Callable, Sequence
 from typing import Literal, TypeAlias, TypeVar, overload
 
 import numpy as np
-from typing_extensions import Self
+from typing_extensions import Never, Self
 
-from fipy._typing import AnyArray, AnyUnit, FloatArray, Numeric
+from fipy._typing import AnyArray, AnyUnit, FloatArray, Numeric, Scalar
 from fipy.boundaryConditions.boundaryCondition import BoundaryCondition
 from fipy.matrices.scipyMatrix import _ScipyMeshMatrix
 from fipy.matrices.sparseMatrix import _SparseMatrix
 from fipy.solvers.solver import Solver
 from fipy.terms.binaryTerm import _BinaryTerm
 from fipy.terms.coupledBinaryTerm import _CoupledBinaryTerm
+from fipy.terms.firstOrderAdvectionTerm import FirstOrderAdvectionTerm
+from fipy.terms.residualTerm import ResidualTerm
 from fipy.tools.dimensions.physicalField import PhysicalField
 from fipy.variables.cellVariable import CellVariable
+from fipy.variables.faceVariable import FaceVariable
 from fipy.variables.variable import Variable
 
 __all__ = ["Term"]
@@ -28,17 +31,29 @@ _ResidualFn: TypeAlias = Callable[[CellVariable[AnyUnit], _SparseMatrix, AnyArra
 # Something that FiPy can add to a term. FiPy makes a source term from a
 # number, an array or a variable.
 _TermOperand: TypeAlias = Term | Numeric | Variable[AnyUnit]
+# A NumPy array on the left side of a term operates on each element of the
+# array. So the reflected operators do not accept an array.
+_RTermOperand: TypeAlias = (
+    Scalar | Sequence[Scalar] | Sequence[Sequence[Scalar]] | Variable[AnyUnit]
+)
+# FiPy cannot negate these terms, so "term - other" and "term == other"
+# raise TypeError.
+_NoNegTerm: TypeAlias = FirstOrderAdvectionTerm | ResidualTerm
 
 class Term:
     coeff: _Coeff | Sequence[_Coeff]
     # FiPy computes the geometric coefficient when it builds the matrix.
     geomCoeff: object
     var: CellVariable[AnyUnit] | None
+    # FiPy sets these attributes only in sweep(), with cacheResidual=True
+    # and cacheError=True. Before that, they do not exist.
     residualVector: FloatArray | None
     errorVector: CellVariable[AnyUnit]
     # Term itself raises AbstractBaseClassError. Make an instance of a
     # subclass, for example DiffusionTerm.
     def __init__(self, coeff: _Coeff | Sequence[_Coeff] = 1.0, var: CellVariable[AnyUnit] | None = None) -> None: ...
+    # copy() raises TypeError for the sum of terms, the coupled equations,
+    # the advection terms and ResidualTerm.
     def copy(self) -> Self: ...
     def solve(
         self,
@@ -155,7 +170,9 @@ class Term:
     # term plus another term, a number or a variable gives a _BinaryTerm.
     # A float that is 0 at run time also gives the same term, so a float
     # gives a union. "==" moves the right side to the left side, so it
-    # gives an equation and not a bool.
+    # gives an equation and not a bool. A FaceVariable gives TypeError.
+    @overload
+    def __add__(self, other: FaceVariable[AnyUnit]) -> Never: ...
     @overload
     def __add__(self, other: Literal[0]) -> Self: ...
     @overload
@@ -165,13 +182,15 @@ class Term:
     @overload
     def __radd__(self, other: Literal[0]) -> Self: ...
     @overload
-    def __radd__(self, other: Term | AnyArray | Variable[AnyUnit]) -> _BinaryTerm: ...
+    def __radd__(self, other: Term | Variable[AnyUnit]) -> _BinaryTerm: ...
     @overload
-    def __radd__(self, other: _TermOperand) -> Self | _BinaryTerm: ...
+    def __radd__(self, other: _RTermOperand) -> Self | _BinaryTerm: ...
     # Term raises NotImplementedError. Each subclass gives a new term of its
     # own class.
     def __neg__(self) -> Self: ...
     def __pos__(self) -> Self: ...
+    @overload
+    def __sub__(self, other: FaceVariable[AnyUnit] | _NoNegTerm) -> Never: ...
     @overload
     def __sub__(self, other: Literal[0]) -> Self: ...
     @overload
@@ -181,10 +200,12 @@ class Term:
     @overload
     def __rsub__(self, other: Literal[0]) -> Self: ...
     @overload
-    def __rsub__(self, other: AnyArray | Variable[AnyUnit]) -> _BinaryTerm: ...
+    def __rsub__(self, other: Variable[AnyUnit]) -> _BinaryTerm: ...
     @overload
-    def __rsub__(self, other: _TermOperand) -> Self | _BinaryTerm: ...
+    def __rsub__(self, other: _RTermOperand) -> Self | _BinaryTerm: ...
     @overload  # type: ignore[override]
+    def __eq__(self, other: FaceVariable[AnyUnit] | _NoNegTerm) -> Never: ...
+    @overload
     def __eq__(self, other: Literal[0]) -> Self: ...
     @overload
     def __eq__(self, other: Term | AnyArray | Variable[AnyUnit]) -> _BinaryTerm: ...

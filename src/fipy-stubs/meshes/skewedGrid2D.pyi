@@ -1,6 +1,7 @@
+from typing_extensions import Never
+
 from fipy.meshes.mesh2D import Mesh2D
 from fipy.meshes.uniformGrid2D import UniformGrid2D
-from fipy.tools.dimensions.physicalField import PhysicalField
 
 __all__ = ["SkewedGrid2D"]
 
@@ -21,7 +22,8 @@ class SkewedGrid2D(Mesh2D):
         *args: object,
         **kwargs: object,
     ) -> None: ...
+    # FiPy 4.0.3 raises TypeError, because it multiplies a float by a dict.
     @property
-    def physicalShape(self) -> PhysicalField: ...
+    def physicalShape(self) -> Never: ...
     @property
     def shape(self) -> tuple[int, int]: ...

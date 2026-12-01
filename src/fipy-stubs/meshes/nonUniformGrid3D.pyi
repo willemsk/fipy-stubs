@@ -8,9 +8,10 @@ from fipy.tools.dimensions.physicalField import PhysicalField
 __all__ = ["NonUniformGrid3D"]
 
 class NonUniformGrid3D(Mesh):
-    dx: FloatArray
-    dy: FloatArray
-    dz: FloatArray
+    # A scalar spacing gives a number. A list of spacings gives an array.
+    dx: float | FloatArray
+    dy: float | FloatArray
+    dz: float | FloatArray
     nx: int
     ny: int
     nz: int

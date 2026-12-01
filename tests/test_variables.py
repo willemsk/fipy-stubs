@@ -1,16 +1,19 @@
 """Arithmetic with variables. Each result has the class that FiPy makes."""
 
+from types import NotImplementedType
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
+import pytest
 from fipy import CellVariable, FaceVariable, Grid1D, Variable
 from fipy.tools import numerix
 from fipy.tools.dimensions.physicalField import PhysicalField
 from numpy.typing import NDArray
-from typing_extensions import assert_type
+from typing_extensions import assert_never, assert_type
 
 if TYPE_CHECKING:
     from fipy._typing import AnyUnit  # noqa: F401
+    from fipy.boundaryConditions.constraint import Constraint  # noqa: F401
 
 
 def test_cell_variable_arithmetic() -> None:
@@ -133,3 +136,49 @@ def test_numerix_wrappers() -> None:
     # numerix gives the NumPy functions that FiPy does not change. Their
     # types come from the stubs of NumPy, so they change with NumPy.
     assert numerix.linspace is np.linspace
+
+
+def test_operators_without_a_reflected_form() -> None:
+    mesh = Grid1D(nx=3, dx=1.0)
+    c = CellVariable(mesh=mesh, value=[1.0, 2.0, 3.0])
+    v = Variable(value=2.0)
+    # FiPy has no __rmod__, __rand__ and __ror__, so a mesh variable must be
+    # on the left side.
+    assert_type(c % v, CellVariable)
+    assert isinstance(c % v, CellVariable)
+    with pytest.raises(expected_exception=TypeError):
+        assert_never(v % c)
+    with pytest.raises(expected_exception=TypeError):
+        assert_never(Variable(value=True) & (c > 0))
+    with pytest.raises(expected_exception=TypeError):
+        assert_never(Variable(value=True) | (c > 0))
+    vector = CellVariable(mesh=mesh, value=1.0, rank=1)
+    assert_type(vector.dot(other=Variable(value=[2.0])), CellVariable)
+    # With a mesh variable, Variable.dot gives NotImplemented and no
+    # variable. It raises no error.
+    wrong = Variable(value=[2.0]).dot(other=vector)
+    assert_type(wrong, NotImplementedType)
+    assert wrong is NotImplemented
+
+
+def test_rdot_keeps_the_class() -> None:
+    mesh = Grid1D(nx=3, dx=1.0)
+    c = CellVariable(mesh=mesh, value=[1.0, 2.0, 4.0])
+    product = c.grad.rdot(other=c.grad)
+    assert_type(product, CellVariable)
+    assert isinstance(product, CellVariable)
+    assert isinstance(product.value, np.ndarray)
+    flux = c.faceGrad.rdot(other=c.faceGrad)
+    assert_type(flux, FaceVariable)
+    assert isinstance(flux, FaceVariable)
+
+
+def test_attributes_that_fipy_sets_later() -> None:
+    mesh = Grid1D(nx=3, dx=1.0)
+    c = CellVariable(mesh=mesh, value=[1.0, 2.0, 3.0])
+    assert not hasattr(c, "faceConstraints")
+    c.constrain(value=0.0, where=mesh.facesLeft)
+    assert_type(c.faceConstraints, "list[Constraint]")
+    assert len(c.faceConstraints) == 1
+    assert float(c.cellVolumeAverage) == 2.0
+    assert isinstance(c.volumeAverage, Variable)

@@ -1,9 +1,12 @@
+from collections.abc import Sequence
+from typing import TypeAlias, overload
+
 from typing_extensions import Never
 
 import numpy as np
 from numpy.typing import NDArray
 
-from fipy._typing import FloatArray, IntArray, MaskedIntArray, Numeric
+from fipy._typing import FloatArray, IntArray, MaskedIntArray, Numeric, Scalar
 from fipy.meshes.representations.abstractRepresentation import _AbstractRepresentation
 from fipy.meshes.topologies.abstractTopology import _AbstractTopology
 from fipy.tools.comms.commWrapper import CommWrapper
@@ -12,6 +15,10 @@ from fipy.variables.cellVariable import CellVariable
 from fipy.variables.faceVariable import FaceVariable
 
 __all__ = ["AbstractMesh", "MeshAdditionError"]
+
+# A NumPy array on the left side of a mesh operates on each element of the
+# array. So the reflected operators do not accept an array.
+_RNumeric: TypeAlias = Scalar | Sequence[Scalar] | Sequence[Sequence[Scalar]]
 
 class MeshAdditionError(Exception): ...
 
@@ -103,12 +110,20 @@ class AbstractMesh:
     @property
     def facesFront(self) -> FaceVariable: ...
     # A mesh plus a mesh gives a new mesh with the cells of the two meshes.
-    # A mesh plus a vector gives a moved mesh.
-    def __add__(self, other: AbstractMesh | Numeric) -> AbstractMesh: ...
-    def __radd__(self, other: AbstractMesh | Numeric) -> AbstractMesh: ...
-    # AbstractMesh raises NotImplementedError. The subclasses give a scaled mesh.
+    # A mesh plus a vector gives a moved mesh. A vector for a 2D or 3D mesh
+    # is a column, for example [[1.0], [2.0]].
+    @overload
+    def __add__(self, other: AbstractMesh) -> AbstractMesh: ...
+    @overload
+    def __add__(self, other: Numeric) -> AbstractMesh: ...
+    @overload
+    def __radd__(self, other: AbstractMesh) -> AbstractMesh: ...
+    @overload
+    def __radd__(self, other: _RNumeric) -> AbstractMesh: ...
+    # AbstractMesh raises NotImplementedError. The subclasses give a scaled
+    # mesh. "factor * mesh" raises an error for each mesh, except a 3D Mesh.
     def __mul__(self, other: Numeric) -> AbstractMesh: ...
-    def __rmul__(self, other: Numeric) -> AbstractMesh: ...
+    def __rmul__(self, other: Numeric) -> Never: ...
     def __sub__(self, other: Numeric) -> AbstractMesh: ...
     def __truediv__(self, other: float) -> AbstractMesh: ...
     def __div__(self, other: float) -> AbstractMesh: ...

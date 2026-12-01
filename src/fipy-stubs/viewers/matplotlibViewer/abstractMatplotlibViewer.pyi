@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Literal, TypeAlias
+from typing import Literal, TypeAlias, TypeVar
 
 from matplotlib.axes import Axes
 from matplotlib.colorbar import Colorbar
@@ -9,17 +9,18 @@ from matplotlib.figure import Figure, SubFigure
 from fipy._typing import AnyUnit
 from fipy.variables.cellVariable import CellVariable
 from fipy.variables.faceVariable import FaceVariable
-from fipy.viewers.viewer import AbstractViewer, _Limit
+from fipy.variables.meshVariable import MeshVariable
+from fipy.viewers.viewer import AbstractViewer, _Limit, _OneOrMore
 
 __all__ = ["AbstractMatplotlibViewer"]
 
 # The matplotlib viewers show cell variables. The vector and stream
 # viewers also show face variables.
 _MeshVar: TypeAlias = CellVariable[AnyUnit] | FaceVariable[AnyUnit]
-_CellVars: TypeAlias = (
-    CellVariable[AnyUnit] | list[CellVariable[AnyUnit]] | tuple[CellVariable[AnyUnit], ...]
-)
-_MeshVars: TypeAlias = _MeshVar | list[_MeshVar] | tuple[_MeshVar, ...]
+# The element types of the vars parameter. mypy gives MeshVariable for a
+# list of a CellVariable and a FaceVariable, so that is the bound.
+_CellVarT = TypeVar("_CellVarT", bound=CellVariable[AnyUnit])
+_MeshVarT = TypeVar("_MeshVarT", bound=MeshVariable[AnyUnit])
 # The orientation of the colour bar. None gives no colour bar.
 _Colorbar: TypeAlias = Literal["vertical", "horizontal"] | None
 # "auto" gives the aspect ratio of the mesh. Only the 2D viewers accept it.
@@ -28,7 +29,7 @@ _Figaspect: TypeAlias = float | Literal["auto"]
 class AbstractMatplotlibViewer(AbstractViewer):
     def __init__(
         self,
-        vars: _MeshVars,
+        vars: _OneOrMore[_MeshVarT],
         title: str | None = None,
         figaspect: _Figaspect = 1.0,
         cmap: str | Colormap | None = None,

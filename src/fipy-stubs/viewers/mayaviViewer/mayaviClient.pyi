@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
-from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _MeshVar, _MeshVars
-from fipy.viewers.viewer import AbstractViewer, _Limit
+from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _MeshVar, _MeshVarT
+from fipy.viewers.viewer import AbstractViewer, _Limit, _OneOrMore
 
 __all__ = ["MayaviClient"]
 
@@ -10,7 +10,7 @@ __all__ = ["MayaviClient"]
 # maximum number of frames each second.
 class MayaviClient(AbstractViewer):
     def __init__(
-        self, vars: _MeshVars, title: str | None = None, daemon_file: str | None = None, fps: float = 1.0, **kwlimits: _Limit
+        self, vars: _OneOrMore[_MeshVarT], title: str | None = None, daemon_file: str | None = None, fps: float = 1.0, **kwlimits: _Limit
     ) -> None: ...
     @property
     def vars(self) -> Sequence[_MeshVar]: ...

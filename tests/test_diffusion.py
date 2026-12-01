@@ -1,14 +1,18 @@
 """Solve 1D diffusion the way a user does, and check the types."""
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+import pytest
 from fipy import (
     CellVariable,
     DiffusionTerm,
     FaceVariable,
+    FixedFlux,
+    FixedValue,
     Grid1D,
     Grid2D,
+    PhysicalField,
     TransientTerm,
 )
 from fipy.meshes.nonUniformGrid1D import NonUniformGrid1D
@@ -18,6 +22,10 @@ from fipy.solvers.pyAMG.preconditioners import SmoothedAggregationPreconditioner
 from fipy.terms.binaryTerm import _BinaryTerm  # pyright: ignore[reportPrivateUsage]
 from numpy.typing import NDArray
 from typing_extensions import assert_type
+
+if TYPE_CHECKING:
+    from fipy import Variable  # noqa: F401
+    from fipy._typing import AnyUnit  # noqa: F401
 
 
 def test_transient_diffusion_with_fixed_values() -> None:
@@ -98,3 +106,27 @@ def test_pyamg_preconditioner() -> None:
 
     # The exact solution is linear in x.
     assert np.allclose(phi.value, 1.0 - mesh.x.value, atol=1e-6)
+
+
+def test_boundary_conditions_keep_a_physical_field() -> None:
+    mesh = Grid1D(nx=3, dx=1.0)
+    phi = CellVariable(mesh=mesh, value=0.0)
+    # FiPy changes a number to a PhysicalField. A variable stays a variable.
+    left = FixedValue(faces=mesh.facesLeft, value=1.0)
+    assert_type(left.value, "PhysicalField | Variable[AnyUnit]")
+    assert isinstance(left.value, PhysicalField)
+    right = FixedValue(faces=mesh.facesRight, value=PhysicalField(value=0.0))
+    flux = FixedFlux(faces=mesh.facesRight, value=0.0)
+    assert isinstance(flux.contribution, PhysicalField)
+    DiffusionTerm(coeff=1.0).solve(var=phi, boundaryConditions=(left, right))
+    assert float(phi.value[0]) > float(phi.value[-1])
+
+
+def test_units_compare_only_with_units() -> None:
+    metre = PhysicalField(value=1.0, unit="m").unit
+    assert metre < PhysicalField(value=2.0, unit="km").unit
+    # A number raises an error, also 1 for a unit without a dimension.
+    with pytest.raises(expected_exception=TypeError):
+        assert metre < 2.0  # type: ignore[operator]  # pyright: ignore[reportOperatorIssue]
+    with pytest.raises(expected_exception=AttributeError):
+        assert PhysicalField(value=1.0).unit <= 1  # type: ignore[operator]  # pyright: ignore[reportOperatorIssue]

@@ -6,7 +6,7 @@ from fipy._typing import AnyArray, AnyUnit, NoUnit, Numeric, Operand, UnitLike
 from fipy.boundaryConditions.constraint import Constraint
 from fipy.meshes.abstractMesh import AbstractMesh
 from fipy.terms.binaryTerm import _BinaryTerm
-from fipy.terms.term import Term
+from fipy.terms.term import Term, _NoNegTerm
 from fipy.tools.dimensions.physicalField import PhysicalField
 from fipy.variables.faceVariable import FaceVariable
 from fipy.variables.meshVariable import MeshVariable, _ReadOnlyMeshValue
@@ -55,6 +55,8 @@ class CellVariable(MeshVariable[_U_co]):
     def __call__(
         self, points: Numeric | None = None, order: int = 0, nearestCellIDs: Numeric | None = None
     ) -> AnyArray | PhysicalField: ...
+    # FiPy keeps the result of cellVolumeAverage in this attribute. It does
+    # not exist before the first use of cellVolumeAverage.
     volumeAverage: Variable[AnyUnit]
     @property
     def cellVolumeAverage(self) -> Variable[_U_co]: ...
@@ -77,6 +79,8 @@ class CellVariable(MeshVariable[_U_co]):
     @property
     def old(self) -> CellVariable[_U_co]: ...
     def updateOld(self) -> None: ...
+    # constrain() puts a constraint on the faces in this list. The list
+    # does not exist before the first constraint on the faces.
     faceConstraints: list[Constraint]
     def constrain(self, value: Operand | Constraint, where: Numeric | Variable[AnyUnit] | None = None) -> None: ...
     def release(self, constraint: Constraint) -> None: ...
@@ -93,6 +97,20 @@ class CellVariable(MeshVariable[_U_co]):
     ) -> CellVariable[NoUnit]: ...
     @overload
     def dot(
+        self,
+        other: Operand,
+        opShape: tuple[int, ...] | None = None,
+        operatorClass: type[Variable[AnyUnit]] | None = None,
+    ) -> CellVariable[AnyUnit]: ...
+    @overload
+    def rdot(
+        self: CellVariable[NoUnit],
+        other: Numeric | Variable[NoUnit],
+        opShape: tuple[int, ...] | None = None,
+        operatorClass: type[Variable[AnyUnit]] | None = None,
+    ) -> CellVariable[NoUnit]: ...
+    @overload
+    def rdot(
         self,
         other: Operand,
         opShape: tuple[int, ...] | None = None,
@@ -115,6 +133,8 @@ class CellVariable(MeshVariable[_U_co]):
     @overload
     def __add__(self, other: Operand) -> CellVariable[AnyUnit]: ...
     @overload  # type: ignore[override]
+    def __sub__(self, other: _NoNegTerm) -> Never: ...
+    @overload
     def __sub__(self, other: Term) -> _BinaryTerm: ...
     @overload
     def __sub__(self, other: FaceVariable[AnyUnit]) -> Never: ...
@@ -177,11 +197,11 @@ class CellVariable(MeshVariable[_U_co]):
     @overload  # type: ignore[override]
     def __eq__(self, other: FaceVariable[AnyUnit]) -> bool: ...  # type: ignore[overload-overlap]
     @overload
-    def __eq__(self, other: Operand) -> CellVariable[NoUnit]: ...
+    def __eq__(self, other: Operand | Term) -> CellVariable[NoUnit]: ...
     @overload  # type: ignore[override]
     def __ne__(self, other: FaceVariable[AnyUnit]) -> bool: ...  # type: ignore[overload-overlap]
     @overload
-    def __ne__(self, other: Operand) -> CellVariable[NoUnit]: ...
+    def __ne__(self, other: Operand | Term) -> CellVariable[NoUnit]: ...
     @overload  # type: ignore[override]
     def __gt__(self, other: FaceVariable[AnyUnit]) -> Never: ...  # type: ignore[misc]
     @overload
