@@ -1,12 +1,36 @@
-from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import AbstractMatplotlibViewer
+from collections.abc import Mapping, Sequence
 
-__all__ = ['Matplotlib1DViewer']
+from matplotlib.axes import Axes
+from matplotlib.lines import Line2D
+
+from fipy._typing import AnyUnit
+from fipy.variables.cellVariable import CellVariable
+from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import AbstractMatplotlibViewer, _CellVars
+from fipy.viewers.viewer import _Limit
+
+__all__ = ["Matplotlib1DViewer"]
 
 class Matplotlib1DViewer(AbstractMatplotlibViewer):
-    def __init__(self, vars, title=None, xlog: bool = False, ylog: bool = False, limits={}, legend: str = 'upper left', axes=None, **kwlimits) -> None: ...
+    # legend is a location for matplotlib, for example "upper left". None
+    # gives no legend.
+    def __init__(
+        self,
+        vars: _CellVars,
+        title: str | None = None,
+        xlog: bool = False,
+        ylog: bool = False,
+        limits: Mapping[str, _Limit] = {},
+        legend: str | None = "upper left",
+        axes: Axes | None = None,
+        **kwlimits: _Limit,
+    ) -> None: ...
     @property
-    def lines(self): ...
+    def vars(self) -> Sequence[CellVariable[AnyUnit]]: ...
+    # One list of lines for each variable, from Axes.plot.
     @property
-    def log(self): ...
+    def lines(self) -> list[list[Line2D]]: ...
+    # log is the scale of the y axis.
+    @property
+    def log(self) -> bool: ...
     @log.setter
-    def log(self, value) -> None: ...
+    def log(self, value: bool) -> None: ...

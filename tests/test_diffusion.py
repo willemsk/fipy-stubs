@@ -1,6 +1,6 @@
 """Solve 1D diffusion the way a user does, and check the types."""
 
-from typing import Any, assert_type
+from typing import Any
 
 import numpy as np
 from fipy import (
@@ -8,13 +8,16 @@ from fipy import (
     DiffusionTerm,
     FaceVariable,
     Grid1D,
+    Grid2D,
     TransientTerm,
 )
 from fipy.meshes.nonUniformGrid1D import NonUniformGrid1D
 from fipy.meshes.uniformGrid1D import UniformGrid1D
-from fipy.solvers import LinearLUSolver
+from fipy.solvers import LinearCGSolver, LinearLUSolver
+from fipy.solvers.pyAMG.preconditioners import SmoothedAggregationPreconditioner
 from fipy.terms.binaryTerm import _BinaryTerm  # pyright: ignore[reportPrivateUsage]
 from numpy.typing import NDArray
+from typing_extensions import assert_type
 
 
 def test_transient_diffusion_with_fixed_values() -> None:
@@ -79,3 +82,19 @@ def test_face_variable_coefficient() -> None:
     divergence = flux.divergence
     assert_type(divergence, CellVariable)
     assert isinstance(divergence, CellVariable)
+
+
+def test_pyamg_preconditioner() -> None:
+    # A steady 2D diffusion problem with the multigrid preconditioner of PyAMG.
+    mesh = Grid2D(nx=20, ny=20, dx=0.05, dy=0.05)
+    phi = CellVariable(mesh=mesh, value=0.0)
+    phi.constrain(value=1.0, where=mesh.facesLeft)
+    phi.constrain(value=0.0, where=mesh.facesRight)
+
+    precon = SmoothedAggregationPreconditioner()
+    solver = LinearCGSolver(precon=precon, tolerance=1e-10)
+    assert solver.preconditioner is precon
+    DiffusionTerm(coeff=1.0).solve(var=phi, solver=solver)
+
+    # The exact solution is linear in x.
+    assert np.allclose(phi.value, 1.0 - mesh.x.value, atol=1e-6)

@@ -1,7 +1,5 @@
 """Arithmetic with terms. "==" gives an equation, and "&" couples equations."""
 
-from typing import assert_type
-
 import numpy as np
 import pytest
 from fipy import (
@@ -19,6 +17,7 @@ from fipy.terms.coupledBinaryTerm import (
     _CoupledBinaryTerm,  # pyright: ignore[reportPrivateUsage]
 )
 from numpy.typing import NDArray
+from typing_extensions import assert_type
 
 
 def test_term_operators() -> None:

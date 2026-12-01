@@ -1,0 +1,9 @@
+# Entries for mypy.stubtest with NumPy 2.3 and older. scripts/check.sh uses
+# this file only with these versions.
+
+# numerix exports all the names of NumPy. NumPy 2.4 removed these names,
+# so the stubs do not give them.
+fipy.tools.numerix.__all__
+fipy.tools.numerix.in1d
+fipy.tools.numerix.row_stack
+fipy.tools.numerix.trapz

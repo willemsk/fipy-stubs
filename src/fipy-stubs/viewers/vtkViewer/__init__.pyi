@@ -1,6 +1,14 @@
+from collections.abc import Mapping
+
+from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _MeshVars
+from fipy.viewers.viewer import _Limit
 from fipy.viewers.vtkViewer.vtkCellViewer import VTKCellViewer as VTKCellViewer
 from fipy.viewers.vtkViewer.vtkFaceViewer import VTKFaceViewer as VTKFaceViewer
 
-__all__ = ['VTKViewer', 'VTKCellViewer', 'VTKFaceViewer']
+__all__ = ["VTKViewer", "VTKCellViewer", "VTKFaceViewer"]
 
-def VTKViewer(vars, title=None, limits={}, **kwlimits): ...
+# VTKViewer gives a VTKCellViewer if there is a cell variable, and else a
+# VTKFaceViewer.
+def VTKViewer(
+    vars: _MeshVars, title: str | None = None, limits: Mapping[str, _Limit] = {}, **kwlimits: _Limit
+) -> VTKCellViewer | VTKFaceViewer: ...

@@ -1,6 +1,28 @@
+from collections.abc import Mapping, Sequence
+
+from matplotlib.axes import Axes
+from matplotlib.colors import Colormap
+
+from fipy._typing import AnyUnit
+from fipy.variables.cellVariable import CellVariable
 from fipy.viewers.matplotlibViewer.abstractMatplotlib2DViewer import AbstractMatplotlib2DViewer
+from fipy.viewers.matplotlibViewer.abstractMatplotlibViewer import _CellVars, _Colorbar, _Figaspect
+from fipy.viewers.viewer import _Limit
 
-__all__ = ['Matplotlib2DGridViewer']
+__all__ = ["Matplotlib2DGridViewer"]
 
+# The viewer shows the first rank-0 CellVariable on a UniformGrid2D.
 class Matplotlib2DGridViewer(AbstractMatplotlib2DViewer):
-    def __init__(self, vars, title=None, limits={}, cmap=None, colorbar: str = 'vertical', axes=None, figaspect: str = 'auto', **kwlimits) -> None: ...
+    def __init__(
+        self,
+        vars: _CellVars,
+        title: str | None = None,
+        limits: Mapping[str, _Limit] = {},
+        cmap: str | Colormap | None = None,
+        colorbar: _Colorbar = "vertical",
+        axes: Axes | None = None,
+        figaspect: _Figaspect = "auto",
+        **kwlimits: _Limit,
+    ) -> None: ...
+    @property
+    def vars(self) -> Sequence[CellVariable[AnyUnit]]: ...

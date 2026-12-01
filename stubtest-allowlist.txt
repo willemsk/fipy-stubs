@@ -25,17 +25,24 @@ fipy\..*\.test
 # The changelog tool of the FiPy maintainers needs PyGithub.
 fipy.tools.changelog
 
+# The stubs give the ufuncs of numerix a private subclass of numpy.ufunc.
+# The subclass adds the variable overloads to __call__. At run time, each
+# ufunc is a plain numpy.ufunc. Each line holds the ufuncs of one subclass.
+fipy\.tools\.numerix\.(abs|absolute|acos|acosh|arccos|arccosh|arcsin|arcsinh|arctan|arctanh|asin|asinh|atan|atanh|cbrt|ceil|conj|conjugate|cos|cosh|deg2rad|degrees|exp|exp2|expm1|fabs|floor|log|log10|log1p|log2|negative|positive|rad2deg|radians|reciprocal|rint|sign|sin|sinh|spacing|sqrt|square|tan|tanh|trunc|bitwise_count|bitwise_invert|bitwise_not|invert)
+fipy\.tools\.numerix\.(isfinite|isinf|isnan|logical_not|signbit)
+fipy\.tools\.numerix\.(add|arctan2|atan2|copysign|divide|float_power|floor_divide|fmax|fmin|fmod|heaviside|hypot|ldexp|logaddexp|logaddexp2|maximum|minimum|mod|multiply|nextafter|pow|power|remainder|subtract|true_divide|bitwise_and|bitwise_left_shift|bitwise_or|bitwise_right_shift|bitwise_xor|gcd|lcm|left_shift|right_shift)
+fipy\.tools\.numerix\.(equal|greater|greater_equal|less|less_equal|logical_and|logical_or|logical_xor|not_equal)
+
 # --- Stage 2 ---
 
-# These solver suites and their matrices need PETSc, Trilinos, pyamgx or
-# PyAMG. The checks do not install these libraries, so stubtest cannot
-# import the modules.
+# These solver suites and their matrices need PETSc, Trilinos or pyamgx.
+# The checks do not install these libraries, so stubtest cannot import the
+# modules.
 fipy.matrices.petscMatrix
 fipy.matrices.trilinosMatrix
 fipy\.solvers\.petsc(\..*)?
 fipy\.solvers\.trilinos(\..*)?
 fipy\.solvers\.pyamgx(\..*)?
-fipy\.solvers\.pyAMG\.preconditioners(\..*)?
 
 # The Mayavi daemon needs Mayavi (enthought.mayavi).
 fipy.viewers.mayaviViewer.mayaviDaemon

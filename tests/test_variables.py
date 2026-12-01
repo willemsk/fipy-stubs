@@ -1,12 +1,13 @@
 """Arithmetic with variables. Each result has the class that FiPy makes."""
 
-from typing import TYPE_CHECKING, Any, assert_type
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from fipy import CellVariable, FaceVariable, Grid1D, Variable
 from fipy.tools import numerix
 from fipy.tools.dimensions.physicalField import PhysicalField
 from numpy.typing import NDArray
+from typing_extensions import assert_type
 
 if TYPE_CHECKING:
     from fipy._typing import AnyUnit  # noqa: F401
@@ -129,7 +130,6 @@ def test_numerix_wrappers() -> None:
     ids = numerix.nearest(data=np.zeros(shape=(1, 3)), points=np.ones(shape=(1, 2)))
     assert_type(ids, NDArray[np.int64])
     assert ids.dtype == np.int64
-    # NumPy functions keep the types of NumPy.
-    assert_type(
-        numerix.linspace(start=0.0, stop=1.0, num=3), "np.ndarray[tuple[int], np.dtype[np.float64]]"
-    )
+    # numerix gives the NumPy functions that FiPy does not change. Their
+    # types come from the stubs of NumPy, so they change with NumPy.
+    assert numerix.linspace is np.linspace

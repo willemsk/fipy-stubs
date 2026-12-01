@@ -2,9 +2,13 @@ import builtins
 import platform as platform
 import sys as sys
 from collections.abc import Sequence
+from types import NotImplementedType
 from typing import Final, overload
 
 import numpy as NUMERIX
+import numpy as np
+from _typeshed import Incomplete
+from numpy.typing import ArrayLike
 from numpy import ma as MA, newaxis as NewAxis
 from numpy._core import umath as umath
 from typing_extensions import TypeVar
@@ -13,10 +17,12 @@ from fipy._typing import (
     AnyArray,
     AnyUnit,
     ArrayOrScalar,
+    BoolArray,
     IntArray,
     NoUnit,
     Numeric,
     Operand,
+    Scalar,
 )
 from fipy.tools import inline as inline
 from fipy.tools.dimensions.physicalField import PhysicalField, PhysicalUnit
@@ -34,11 +40,6 @@ from numpy import (
     True_ as True_,
     __array_namespace_info__ as __array_namespace_info__,
     __version__ as __version__,
-    abs as abs,
-    absolute as absolute,
-    acos as acos,
-    acosh as acosh,
-    add as add,
     amax as amax,
     amin as amin,
     angle as angle,
@@ -47,13 +48,6 @@ from numpy import (
     apply_along_axis as apply_along_axis,
     apply_over_axes as apply_over_axes,
     arange as arange,
-    arccos as arccos,
-    arccosh as arccosh,
-    arcsin as arcsin,
-    arcsinh as arcsinh,
-    arctan as arctan,
-    arctan2 as arctan2,
-    arctanh as arctanh,
     argmax as argmax,
     argmin as argmin,
     argpartition as argpartition,
@@ -72,13 +66,8 @@ from numpy import (
     asarray_chkfinite as asarray_chkfinite,
     ascontiguousarray as ascontiguousarray,
     asfortranarray as asfortranarray,
-    asin as asin,
-    asinh as asinh,
     asmatrix as asmatrix,
     astype as astype,
-    atan as atan,
-    atan2 as atan2,
-    atanh as atanh,
     atleast_1d as atleast_1d,
     atleast_2d as atleast_2d,
     atleast_3d as atleast_3d,
@@ -87,14 +76,6 @@ from numpy import (
     base_repr as base_repr,
     binary_repr as binary_repr,
     bincount as bincount,
-    bitwise_and as bitwise_and,
-    bitwise_count as bitwise_count,
-    bitwise_invert as bitwise_invert,
-    bitwise_left_shift as bitwise_left_shift,
-    bitwise_not as bitwise_not,
-    bitwise_or as bitwise_or,
-    bitwise_right_shift as bitwise_right_shift,
-    bitwise_xor as bitwise_xor,
     blackman as blackman,
     block as block,
     bmat as bmat,
@@ -111,9 +92,7 @@ from numpy import (
     bytes_ as bytes_,
     c_ as c_,
     can_cast as can_cast,
-    cbrt as cbrt,
     cdouble as cdouble,
-    ceil as ceil,
     char as char,
     character as character,
     choose as choose,
@@ -128,17 +107,12 @@ from numpy import (
     compress as compress,
     concat as concat,
     concatenate as concatenate,
-    conj as conj,
-    conjugate as conjugate,
     convolve as convolve,
     copy as copy,
-    copysign as copysign,
     copyto as copyto,
     core as core,
     corrcoef as corrcoef,
     correlate as correlate,
-    cos as cos,
-    cosh as cosh,
     count_nonzero as count_nonzero,
     cov as cov,
     cross as cross,
@@ -151,8 +125,6 @@ from numpy import (
     datetime64 as datetime64,
     datetime_as_string as datetime_as_string,
     datetime_data as datetime_data,
-    deg2rad as deg2rad,
-    degrees as degrees,
     delete as delete,
     diag as diag,
     diag_indices as diag_indices,
@@ -161,7 +133,6 @@ from numpy import (
     diagonal as diagonal,
     diff as diff,
     digitize as digitize,
-    divide as divide,
     divmod as divmod,
     double as double,
     dsplit as dsplit,
@@ -175,18 +146,13 @@ from numpy import (
     emath as emath,
     empty as empty,
     empty_like as empty_like,
-    equal as equal,
     errstate as errstate,
     euler_gamma as euler_gamma,
     exceptions as exceptions,
-    exp as exp,
-    exp2 as exp2,
     expand_dims as expand_dims,
-    expm1 as expm1,
     extract as extract,
     eye as eye,
     f2py as f2py,
-    fabs as fabs,
     fft as fft,
     fill_diagonal as fill_diagonal,
     finfo as finfo,
@@ -201,13 +167,7 @@ from numpy import (
     float16 as float16,
     float32 as float32,
     float64 as float64,
-    float_power as float_power,
     floating as floating,
-    floor as floor,
-    floor_divide as floor_divide,
-    fmax as fmax,
-    fmin as fmin,
-    fmod as fmod,
     format_float_positional as format_float_positional,
     format_float_scientific as format_float_scientific,
     frexp as frexp,
@@ -221,7 +181,6 @@ from numpy import (
     fromstring as fromstring,
     full as full,
     full_like as full_like,
-    gcd as gcd,
     generic as generic,
     genfromtxt as genfromtxt,
     geomspace as geomspace,
@@ -231,19 +190,15 @@ from numpy import (
     geterr as geterr,
     geterrcall as geterrcall,
     gradient as gradient,
-    greater as greater,
-    greater_equal as greater_equal,
     half as half,
     hamming as hamming,
     hanning as hanning,
-    heaviside as heaviside,
     histogram as histogram,
     histogram2d as histogram2d,
     histogram_bin_edges as histogram_bin_edges,
     histogramdd as histogramdd,
     hsplit as hsplit,
     hstack as hstack,
-    hypot as hypot,
     i0 as i0,
     identity as identity,
     iinfo as iinfo,
@@ -265,16 +220,12 @@ from numpy import (
     interp as interp,
     intersect1d as intersect1d,
     intp as intp,
-    invert as invert,
     is_busday as is_busday,
     iscomplex as iscomplex,
     iscomplexobj as iscomplexobj,
     isdtype as isdtype,
-    isfinite as isfinite,
     isfortran as isfortran,
     isin as isin,
-    isinf as isinf,
-    isnan as isnan,
     isnat as isnat,
     isneginf as isneginf,
     isposinf as isposinf,
@@ -286,11 +237,6 @@ from numpy import (
     ix_ as ix_,
     kaiser as kaiser,
     kron as kron,
-    lcm as lcm,
-    ldexp as ldexp,
-    left_shift as left_shift,
-    less as less,
-    less_equal as less_equal,
     lexsort as lexsort,
     lib as lib,
     linalg as linalg,
@@ -298,16 +244,6 @@ from numpy import (
     little_endian as little_endian,
     load as load,
     loadtxt as loadtxt,
-    log as log,
-    log10 as log10,
-    log1p as log1p,
-    log2 as log2,
-    logaddexp as logaddexp,
-    logaddexp2 as logaddexp2,
-    logical_and as logical_and,
-    logical_not as logical_not,
-    logical_or as logical_or,
-    logical_xor as logical_xor,
     logspace as logspace,
     long as long,
     longdouble as longdouble,
@@ -319,7 +255,6 @@ from numpy import (
     matrix_transpose as matrix_transpose,
     matvec as matvec,
     max as max,
-    maximum as maximum,
     may_share_memory as may_share_memory,
     mean as mean,
     median as median,
@@ -328,12 +263,9 @@ from numpy import (
     mgrid as mgrid,
     min as min,
     min_scalar_type as min_scalar_type,
-    minimum as minimum,
     mintypecode as mintypecode,
-    mod as mod,
     modf as modf,
     moveaxis as moveaxis,
-    multiply as multiply,
     nan as nan,
     nan_to_num as nan_to_num,
     nanargmax as nanargmax,
@@ -355,12 +287,9 @@ from numpy import (
     ndim as ndim,
     ndindex as ndindex,
     nditer as nditer,
-    negative as negative,
     nested_iters as nested_iters,
     newaxis as newaxis,
-    nextafter as nextafter,
     nonzero as nonzero,
-    not_equal as not_equal,
     number as number,
     object_ as object_,
     ogrid as ogrid,
@@ -386,9 +315,6 @@ from numpy import (
     polynomial as polynomial,
     polysub as polysub,
     polyval as polyval,
-    positive as positive,
-    pow as pow,
-    power as power,
     printoptions as printoptions,
     prod as prod,
     promote_types as promote_types,
@@ -397,8 +323,6 @@ from numpy import (
     putmask as putmask,
     quantile as quantile,
     r_ as r_,
-    rad2deg as rad2deg,
-    radians as radians,
     random as random,
     ravel as ravel,
     ravel_multi_index as ravel_multi_index,
@@ -406,15 +330,11 @@ from numpy import (
     real_if_close as real_if_close,
     rec as rec,
     recarray as recarray,
-    reciprocal as reciprocal,
     record as record,
-    remainder as remainder,
     repeat as repeat,
     require as require,
     resize as resize,
     result_type as result_type,
-    right_shift as right_shift,
-    rint as rint,
     roll as roll,
     rollaxis as rollaxis,
     roots as roots,
@@ -439,30 +359,20 @@ from numpy import (
     short as short,
     show_config as show_config,
     show_runtime as show_runtime,
-    sign as sign,
-    signbit as signbit,
     signedinteger as signedinteger,
-    sin as sin,
     sinc as sinc,
     single as single,
-    sinh as sinh,
     size as size,
     sort as sort,
     sort_complex as sort_complex,
-    spacing as spacing,
     split as split,
-    sqrt as sqrt,
-    square as square,
     squeeze as squeeze,
     stack as stack,
     std as std,
     str_ as str_,
     strings as strings,
-    subtract as subtract,
     swapaxes as swapaxes,
     take_along_axis as take_along_axis,
-    tan as tan,
-    tanh as tanh,
     tensordot as tensordot,
     test as test,
     testing as testing,
@@ -479,8 +389,6 @@ from numpy import (
     triu as triu,
     triu_indices as triu_indices,
     triu_indices_from as triu_indices_from,
-    true_divide as true_divide,
-    trunc as trunc,
     typecodes as typecodes,
     typename as typename,
     typing as typing,
@@ -1037,6 +945,198 @@ __all__ = [
 ]
 
 _U = TypeVar("_U", bound=AnyUnit)
+
+# FiPy changes the result of a NumPy ufunc with Variable.__array_wrap__. If
+# the first argument is a variable, the result has the class of that
+# variable. If only the second argument is a variable, these rules apply:
+#
+# - A plain Variable gives a Variable.
+# - A CellVariable or a FaceVariable gives NotImplemented. This is a defect
+#   of FiPy 4.0.3, so put the variable first.
+#
+# Without a variable, the result is the result of NumPy. NumPy does not
+# give the dtype of these results, so the stubs cannot give it.
+
+class _UFunc1(np.ufunc):  # type: ignore[misc]
+    """A ufunc with one argument and one result, for example exp."""
+
+    @overload
+    def __call__(self, x: CellVariable[_U], /) -> CellVariable[_U]: ...
+    @overload
+    def __call__(self, x: FaceVariable[_U], /) -> FaceVariable[_U]: ...
+    @overload
+    def __call__(self, x: Variable[_U], /) -> Variable[_U]: ...
+    @overload
+    def __call__(self, x: Scalar, /, out: None = None, **kwargs: object) -> Incomplete: ...
+    @overload
+    def __call__(self, x: ArrayLike, /, out: AnyArray | None = None, **kwargs: object) -> AnyArray: ...
+
+class _UFunc1Bool(np.ufunc):  # type: ignore[misc]
+    """A ufunc with one argument and a bool result, for example isnan."""
+
+    @overload
+    def __call__(self, x: CellVariable[AnyUnit], /) -> CellVariable[NoUnit]: ...
+    @overload
+    def __call__(self, x: FaceVariable[AnyUnit], /) -> FaceVariable[NoUnit]: ...
+    @overload
+    def __call__(self, x: Variable[AnyUnit], /) -> Variable[NoUnit]: ...
+    @overload
+    def __call__(self, x: Scalar, /, out: None = None, **kwargs: object) -> NUMERIX.bool_: ...  # type: ignore[overload-overlap]
+    @overload
+    def __call__(self, x: ArrayLike, /, out: AnyArray | None = None, **kwargs: object) -> BoolArray: ...
+
+class _UFunc2(np.ufunc):  # type: ignore[misc]
+    """A ufunc with two arguments and one result, for example maximum."""
+
+    @overload
+    def __call__(self, x1: CellVariable[NoUnit], x2: Numeric | Variable[NoUnit], /) -> CellVariable[NoUnit]: ...
+    @overload
+    def __call__(self, x1: CellVariable[AnyUnit], x2: Operand, /) -> CellVariable[AnyUnit]: ...  # type: ignore[overload-overlap]
+    @overload
+    def __call__(self, x1: FaceVariable[NoUnit], x2: Numeric | Variable[NoUnit], /) -> FaceVariable[NoUnit]: ...
+    @overload
+    def __call__(self, x1: FaceVariable[AnyUnit], x2: Operand, /) -> FaceVariable[AnyUnit]: ...  # type: ignore[overload-overlap]
+    @overload
+    def __call__(self, x1: Variable[NoUnit], x2: Numeric | Variable[NoUnit], /) -> Variable[NoUnit]: ...
+    @overload
+    def __call__(self, x1: Variable[AnyUnit], x2: Operand, /) -> Variable[AnyUnit]: ...
+    @overload
+    def __call__(self, x1: Numeric, x2: MeshVariable[AnyUnit], /) -> NotImplementedType: ...
+    @overload
+    def __call__(self, x1: Numeric, x2: Variable[NoUnit], /) -> Variable[NoUnit]: ...
+    @overload
+    def __call__(self, x1: Numeric, x2: Variable[AnyUnit], /) -> Variable[AnyUnit]: ...
+    @overload
+    def __call__(self, x1: Scalar, x2: Scalar, /, out: None = None, **kwargs: object) -> Incomplete: ...
+    @overload
+    def __call__(
+        self, x1: ArrayLike, x2: ArrayLike, /, out: AnyArray | None = None, **kwargs: object
+    ) -> AnyArray: ...
+
+class _UFunc2Bool(np.ufunc):  # type: ignore[misc]
+    """A ufunc with two arguments and a bool result, for example greater."""
+
+    @overload
+    def __call__(self, x1: CellVariable[AnyUnit], x2: Operand, /) -> CellVariable[NoUnit]: ...
+    @overload
+    def __call__(self, x1: FaceVariable[AnyUnit], x2: Operand, /) -> FaceVariable[NoUnit]: ...
+    @overload
+    def __call__(self, x1: Variable[AnyUnit], x2: Operand, /) -> Variable[NoUnit]: ...
+    @overload
+    def __call__(self, x1: Numeric, x2: MeshVariable[AnyUnit], /) -> NotImplementedType: ...
+    @overload
+    def __call__(self, x1: Numeric, x2: Variable[AnyUnit], /) -> Variable[NoUnit]: ...
+    @overload
+    def __call__(self, x1: Scalar, x2: Scalar, /, out: None = None, **kwargs: object) -> NUMERIX.bool_: ...  # type: ignore[overload-overlap]
+    @overload
+    def __call__(
+        self, x1: ArrayLike, x2: ArrayLike, /, out: AnyArray | None = None, **kwargs: object
+    ) -> BoolArray: ...
+
+# The ufuncs of NumPy. FiPy gives a variable when an argument is a variable.
+# The classes below give these types.
+
+abs: _UFunc1
+absolute: _UFunc1
+acos: _UFunc1
+acosh: _UFunc1
+arccos: _UFunc1
+arccosh: _UFunc1
+arcsin: _UFunc1
+arcsinh: _UFunc1
+arctan: _UFunc1
+arctanh: _UFunc1
+asin: _UFunc1
+asinh: _UFunc1
+atan: _UFunc1
+atanh: _UFunc1
+cbrt: _UFunc1
+ceil: _UFunc1
+conj: _UFunc1
+conjugate: _UFunc1
+cos: _UFunc1
+cosh: _UFunc1
+deg2rad: _UFunc1
+degrees: _UFunc1
+exp: _UFunc1
+exp2: _UFunc1
+expm1: _UFunc1
+fabs: _UFunc1
+floor: _UFunc1
+log: _UFunc1
+log10: _UFunc1
+log1p: _UFunc1
+log2: _UFunc1
+negative: _UFunc1
+positive: _UFunc1
+rad2deg: _UFunc1
+radians: _UFunc1
+reciprocal: _UFunc1
+rint: _UFunc1
+sign: _UFunc1
+sin: _UFunc1
+sinh: _UFunc1
+spacing: _UFunc1
+sqrt: _UFunc1
+square: _UFunc1
+tan: _UFunc1
+tanh: _UFunc1
+trunc: _UFunc1
+bitwise_count: _UFunc1
+bitwise_invert: _UFunc1
+bitwise_not: _UFunc1
+invert: _UFunc1
+
+isfinite: _UFunc1Bool
+isinf: _UFunc1Bool
+isnan: _UFunc1Bool
+logical_not: _UFunc1Bool
+signbit: _UFunc1Bool
+
+add: _UFunc2
+arctan2: _UFunc2
+atan2: _UFunc2
+copysign: _UFunc2
+divide: _UFunc2
+float_power: _UFunc2
+floor_divide: _UFunc2
+fmax: _UFunc2
+fmin: _UFunc2
+fmod: _UFunc2
+heaviside: _UFunc2
+hypot: _UFunc2
+ldexp: _UFunc2
+logaddexp: _UFunc2
+logaddexp2: _UFunc2
+maximum: _UFunc2
+minimum: _UFunc2
+mod: _UFunc2
+multiply: _UFunc2
+nextafter: _UFunc2
+pow: _UFunc2
+power: _UFunc2
+remainder: _UFunc2
+subtract: _UFunc2
+true_divide: _UFunc2
+bitwise_and: _UFunc2
+bitwise_left_shift: _UFunc2
+bitwise_or: _UFunc2
+bitwise_right_shift: _UFunc2
+bitwise_xor: _UFunc2
+gcd: _UFunc2
+lcm: _UFunc2
+left_shift: _UFunc2
+right_shift: _UFunc2
+
+equal: _UFunc2Bool
+greater: _UFunc2Bool
+greater_equal: _UFunc2Bool
+less: _UFunc2Bool
+less_equal: _UFunc2Bool
+logical_and: _UFunc2Bool
+logical_or: _UFunc2Bool
+logical_xor: _UFunc2Bool
+not_equal: _UFunc2Bool
 
 __docformat__: str
 arch: str

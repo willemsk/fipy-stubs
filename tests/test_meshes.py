@@ -1,7 +1,5 @@
 """The grid factories and the geometry of a mesh."""
 
-from typing import assert_type
-
 import numpy as np
 from fipy import CellVariable, FaceVariable, Grid1D, Grid2D, Grid3D
 from fipy.meshes.abstractMesh import AbstractMesh
@@ -12,6 +10,7 @@ from fipy.meshes.uniformGrid2D import UniformGrid2D
 from fipy.meshes.uniformGrid3D import UniformGrid3D
 from fipy.solvers import DefaultSolver, LinearGMRESSolver, LinearLUSolver
 from numpy.typing import NDArray
+from typing_extensions import assert_type
 
 
 def test_factories_give_the_class_of_the_spacing() -> None:
@@ -41,8 +40,10 @@ def test_geometry_has_float_and_integer_arrays() -> None:
     assert mesh.cellVolumes.dtype == np.float64
     assert_type(mesh.cellFaceIDs, NDArray[np.int64])
     assert mesh.cellFaceIDs.dtype == np.int64
+    assert_type(mesh.faceCellIDs, "np.ma.MaskedArray[tuple[int, ...], np.dtype[np.int64]]")
     assert isinstance(mesh.faceCellIDs, np.ma.MaskedArray)
-    assert mesh.faceCellIDs.dtype == np.int64
+    # The stubs of NumPy 2.2 give no type for MaskedArray.dtype.
+    assert np.asarray(mesh.faceCellIDs).dtype == np.int64
     assert_type(mesh.vertexCoords, NDArray[np.float64])
     assert mesh.vertexCoords.dtype == np.float64
     assert mesh.faceNormals.dtype == np.float64

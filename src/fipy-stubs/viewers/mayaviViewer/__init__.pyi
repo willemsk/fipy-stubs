@@ -1,6 +1,3 @@
-from fipy.viewers.mayaviViewer.mayaviClient import *
+from fipy.viewers.mayaviViewer.mayaviClient import MayaviClient as MayaviClient
 
-__all__ = ['MayaviClient']
-
-# Names in __all__ with no definition:
-#   MayaviClient
+__all__ = ["MayaviClient"]

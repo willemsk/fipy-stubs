@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fipy-stubs"
-version = "4.0.3.0.dev0"
+version = "4.0.3.0"
 description = "Type stubs for FiPy, the finite-volume PDE solver of NIST"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE-FiPy.rst"]
-dependencies = ["numpy>=1.26"]
+dependencies = ["numpy>=2.2"]
 classifiers = [
     "Typing :: Stubs Only",
     "Programming Language :: Python :: 3",
@@ -27,6 +27,7 @@ dev = [
     "pytest>=9.2.0",
     "scipy-stubs>=1.15.3.0",
     "typing-extensions>=4.16.0",
+    "pyamg>=5.4.1",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -48,13 +49,12 @@ warn_unused_ignores = true
 [[tool.mypy.overrides]]
 # Stage 2: these stubs are not complete yet.
 module = [
-    "fipy.viewers.*",
+    "fipy.viewers.mayaviViewer.mayaviDaemon",
     "fipy.matrices.petscMatrix",
     "fipy.matrices.trilinosMatrix",
     "fipy.solvers.petsc",
     "fipy.solvers.trilinos",
     "fipy.solvers.pyamgx",
-    "fipy.solvers.pyAMG.preconditioners",
 ]
 disallow_untyped_defs = false
 disallow_incomplete_defs = false

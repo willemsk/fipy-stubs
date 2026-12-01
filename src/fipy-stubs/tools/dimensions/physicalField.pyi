@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import ClassVar, overload
+from typing import ClassVar, TypeAlias, overload
 
 import numpy as np
 from typing_extensions import Self
@@ -14,7 +14,7 @@ __all__ = ["PhysicalField", "PhysicalUnit"]
 
 # An object that PhysicalField reads as a quantity: a number, an array, a
 # string such as "2 m", or another PhysicalField.
-_Quantity = Numeric | str | PhysicalField
+_Quantity: TypeAlias = Numeric | str | PhysicalField
 
 class PhysicalField:
     value: AnyArray
@@ -98,8 +98,10 @@ class PhysicalField:
     def __pow__(self, other: float | str | PhysicalField) -> Self: ...
     @overload
     def __rpow__(self, other: float) -> float: ...
+    # The stubs of NumPy 2.2 and older give a "misc" error for np.number here.
+    # Newer stubs give no error, so the comment also silences "unused-ignore".
     @overload
-    def __rpow__(self, other: AnyArray | np.number) -> ArrayOrScalar: ...
+    def __rpow__(self, other: AnyArray | np.number) -> ArrayOrScalar: ...  # type: ignore[misc, unused-ignore]
     def __abs__(self) -> Self: ...
     def __pos__(self) -> Self: ...
     def __neg__(self) -> Self: ...

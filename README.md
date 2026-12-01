@@ -3,18 +3,48 @@
 Type stubs for [FiPy](https://github.com/usnistgov/fipy) 4.0.3, the
 finite-volume solver of partial differential equations from NIST.
 
-**Status:** stage 1 is complete. The stubs give full types for the core of
-FiPy:
+## Install
+
+The stubs are for FiPy 4.0.3 and NumPy 2.2 or later. Install a release
+from GitHub:
+
+```shell
+pip install "fipy-stubs @ git+https://github.com/willemsk/fipy-stubs@v4.0.3.0"
+```
+
+The types of the viewers come from matplotlib. Without matplotlib, a type
+checker gives `Any` for these types.
+
+## Status
+
+The stubs give full types for these parts of FiPy:
 
 - the top-level package `fipy`
 - `boundaryConditions`, `meshes`, `variables`, `terms` and `steppers`
-- `solvers` (the base classes and the SciPy suite)
-- `matrices` (the parts that the SciPy suite uses)
-- `tools` (with `numerix`, `PhysicalField` and the communicators)
+- `solvers`: the base classes, the SciPy suite and the PyAMG
+  preconditioner
+- `matrices`: the parts that the SciPy suite uses
+- `tools`, with `numerix`, `PhysicalField` and the communicators
+- `viewers`: the matplotlib, TSV, VTK and multi viewers, and the Mayavi
+  client
 
-Stage 2 will complete the viewers and the PETSc, Trilinos, pyamgx and PyAMG
-solver suites. mypy accepts these stubs, but most of their types are not
-complete yet.
+`scripts/count_untyped.py` gives the number of places that do not have a
+complete type yet.
+
+## Backlog
+
+These items are not in the stubs yet:
+
+- The PETSc and Trilinos solver suites and their matrices. The checks
+  must install petsc4py and PyTrilinos, probably through conda.
+- The pyamgx solver suite. It needs CUDA.
+- The Mayavi daemon. It needs Mayavi.
+- Tests for the VTK viewers and the Mayavi client. They need tvtk from
+  Mayavi, so the tests cannot run them.
+- An offer of the stubs to FiPy, or to typeshed as `types-fipy`.
+
+The stubs for these modules exist, so imports pass. Most of their types
+are `Incomplete`.
 
 ## Design
 
@@ -35,6 +65,9 @@ complete yet.
   PETSc and Trilinos are not installed.
 - `numerix` gives the types of NumPy for the functions that FiPy does not
   change.
+- The ufuncs of `numerix`, for example `numerix.exp(c)` and
+  `numerix.maximum(c, 0)`, give a variable when the first argument is a
+  variable. The variable has the class of that argument.
 
 `fipy._typing` exists only in the stubs. Import it only for type checks:
 
@@ -44,6 +77,59 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from fipy._typing import AnyUnit
 ```
+
+## Known limits
+
+Types that are not precise:
+
+- The stubs use `NDArray[Any]` where the dtype follows the values of the
+  user. Stage 1 has 113 places that are not complete, and most of them
+  have this type. `scripts/count_untyped.py` counts them.
+- `np.exp(c)` and `np.ones(3) + c` give a variable at run time, but the
+  stubs of NumPy give an array. Use `numerix.exp(c)` and `c + np.ones(3)`.
+- A ufunc of `numerix` without a variable argument has the types of NumPy.
+  For a scalar, NumPy gives no precise type.
+- The VTK viewers keep tvtk objects, so `VTKViewer.dataset` and
+  `VTKViewer.raw()` are `Incomplete`.
+- The stubs have 77 `# type: ignore` comments: 42 "override", 20
+  "overload-overlap", 13 "misc" and 2 "assignment". Most of them are for
+  the overloaded operators of the variables, for example `__eq__` that
+  gives a variable, and for subclasses that narrow a type. Nobody has
+  examined each one again.
+
+Parts that the tests do not run:
+
+- The VTK viewers and the Mayavi client need tvtk from Mayavi. stubtest
+  checks their signatures, but no test runs them.
+- The PETSc, Trilinos and pyamgx suites and the Mayavi daemon are not
+  complete. See the backlog.
+
+Differences with the versions of other packages:
+
+- The stubs follow NumPy 2.4 and later. With NumPy 2.3 and older,
+  `numerix` also exports `in1d`, `row_stack` and `trapz`, but the stubs do
+  not give them.
+- `fipy.solvers` exports `SmoothedAggregationPreconditioner` at run time
+  only if PyAMG is installed. The stub of `fipy.solvers` does not give it.
+  Import it from `fipy.solvers.pyAMG.preconditioners`.
+- Without matplotlib, a type checker gives `Any` for the matplotlib types
+  of the viewers.
+- CI tests Python 3.10 and 3.14 on Linux only. Python 3.15 passed the
+  checks as a beta, but CI does not test it.
+
+Defects of FiPy 4.0.3 that the stubs and the tests show:
+
+- `numerix.maximum(0, c)` and the other ufuncs with two arguments give
+  `NotImplemented` if only the second argument is a `CellVariable` or a
+  `FaceVariable`. Put the variable first.
+- A matplotlib viewer without a title has the title `None`.
+- `MultiViewer` does not call `AbstractViewer.__init__`, so it has no
+  `vars`, `title` or `limits` at run time. The stubs still give them,
+  because `MultiViewer` is a subclass of `AbstractViewer`.
+- `Matplotlib2DContourViewer` fails with `ImportError`. It uses
+  `matplotlib.mlab.griddata`, which matplotlib 3.1 removed.
+- `TSVViewer.plot` fails with `TypeError` for a file name that ends in
+  `.gz`.
 
 ## Checks
 
@@ -60,17 +146,49 @@ The script stops at the first check that fails. It runs these checks:
 2. mypy in strict mode on the stubs, for the default Python version and
    for Python 3.10.
 3. `stubtest`, which compares each stub with FiPy at run time. The file
-   `stubtest-allowlist.txt` lists the exceptions and their reasons.
+   `stubtest-allowlist.txt` lists the exceptions and their reasons. With
+   NumPy 2.3 and older, the script also uses
+   `stubtest-allowlist-numpy-2.3.txt`.
 4. pyright in strict mode and mypy in strict mode on `tests`.
 5. pytest on `tests`. The tests use FiPy the way a user does, and they
    show that the types are true at run time.
 6. `scripts/count_untyped.py`, which counts the parameters, returns and
-   variables that have no complete type. A type is not complete if it is
-   missing, or if it contains `Incomplete` or `Any`.
+   variables that have no complete type. A type is not complete in these
+   conditions:
+   - The type is missing.
+   - The type contains `Incomplete` or `Callable[..., X]`.
+   - A return or a variable contains `Any`, for example `NDArray[Any]`.
+   - `Any` is the full type of a parameter, or an element of a union.
+
+   The script expands the type aliases. `NDArray[Any]` is correct for a
+   parameter, because it accepts an array of each dtype.
 
 `pyproject.toml` holds the settings of mypy, pyright and pytest.
 `pyright --verifytypes` does not examine stub packages, so this package
 does not use it.
+
+GitHub Actions runs the checks on Linux with Python 3.10 and 3.14. With
+Python 3.10, uv installs NumPy 2.2.
+
+## Release
+
+The version is the FiPy version, then a revision of the stubs. For
+example, `4.0.3.0` is the first release for FiPy 4.0.3.
+
+1. Set the version in `pyproject.toml` and run `uv lock`.
+2. Run the checks and make a commit.
+3. Make the tag `v` plus the version, for example `v4.0.3.0`, and push it.
+4. Make a GitHub release from the tag.
+
+To publish on PyPI, do these steps one time:
+
+1. On pypi.org, add a pending trusted publisher for `fipy-stubs`. Use this
+   repository, the workflow `publish.yml` and the environment `pypi`.
+2. On GitHub, make the environment `pypi`. Add yourself as a required
+   reviewer.
+
+Then start the workflow "Publish" by hand on the tag. A publication on
+PyPI is public, and you cannot use the same version again.
 
 ## Licence
 
