@@ -3,7 +3,7 @@ import platform as platform
 import sys as sys
 from collections.abc import Sequence
 from types import NotImplementedType
-from typing import Final, TypeAlias, overload
+from typing import Any, Final, TypeAlias, overload
 
 import numpy as NUMERIX
 import numpy as np
@@ -1281,21 +1281,25 @@ def isclose(
     first: Numeric | PhysicalField, second: Numeric | PhysicalField, rtol: float = 1e-05, atol: float = 1e-08
 ) -> AnyArray | NUMERIX.bool_: ...
 # a must be an array, a sequence, a variable or a PhysicalField. A number
-# raises TypeError. One index into a 1D array gives a NumPy scalar.
+# raises TypeError. One index into a 1D array gives a NumPy scalar. The
+# index can be a Python int or a NumPy integer.
 _Takeable: TypeAlias = (
     AnyArray | Sequence[Scalar] | Sequence[Sequence[Scalar]] | Sequence[AnyArray] | Variable[NoUnit]
 )
 @overload
 def take(a: PhysicalField, indices: Numeric, axis: int = 0, fill_value: float | None = None) -> PhysicalField: ...
 @overload
-def take(a: _Takeable, indices: int, axis: int = 0, fill_value: float | None = None) -> ArrayOrScalar: ...
+def take(
+    a: _Takeable, indices: int | np.integer[Any], axis: int = 0, fill_value: float | None = None
+) -> ArrayOrScalar: ...
 @overload
 def take(a: _Takeable, indices: Numeric, axis: int = 0, fill_value: float | None = None) -> AnyArray: ...
 @overload
 def take(
     a: Variable[AnyUnit], indices: Numeric, axis: int = 0, fill_value: float | None = None
 ) -> ArrayOrScalar | PhysicalField: ...
-# The norms drop the unit of a variable or a PhysicalField.
+# The norms drop the unit of a variable or a PhysicalField. L2norm squares
+# arr, so a list raises TypeError.
 def L1norm(arr: Numeric | PhysicalField | Variable[AnyUnit]) -> ArrayOrScalar: ...
-def L2norm(arr: Numeric | PhysicalField | Variable[AnyUnit]) -> ArrayOrScalar: ...
+def L2norm(arr: AnyArray | float | np.generic | PhysicalField | Variable[AnyUnit]) -> ArrayOrScalar: ...
 def LINFnorm(arr: Numeric) -> ArrayOrScalar: ...

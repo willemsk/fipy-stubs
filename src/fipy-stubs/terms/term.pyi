@@ -32,7 +32,7 @@ _ResidualFn: TypeAlias = Callable[[CellVariable[AnyUnit], _SparseMatrix, AnyArra
 # number, an array or a variable.
 _TermOperand: TypeAlias = Term | Numeric | Variable[AnyUnit]
 # A NumPy array on the left side of a term operates on each element of the
-# array, so the reflected operators do not accept an array.
+# array. So the reflected operators do not accept an array.
 _RTermOperand: TypeAlias = (
     Scalar | Sequence[Scalar] | Sequence[Sequence[Scalar]] | Variable[AnyUnit]
 )

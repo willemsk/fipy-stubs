@@ -27,7 +27,8 @@ _CoupledResidualFn: TypeAlias = Callable[[_CoupledCellVariable, _SparseMatrix, _
 # Equations that FiPy solves together, for example the result of eq1 & eq2.
 # The solution variable, the error vector and the right side are
 # _CoupledCellVariable objects, not CellVariable objects. A residualFn
-# receives them too, so some lines silence the "override" error.
+# receives them too, so some lines silence the "override" error. FiPy
+# raises SolutionVariableNumberError if you give var.
 class _CoupledBinaryTerm(_AbstractBinaryTerm):
     errorVector: _CoupledCellVariable  # type: ignore[assignment]
     def __init__(self, term: Term, other: Term) -> None: ...
@@ -43,7 +44,7 @@ class _CoupledBinaryTerm(_AbstractBinaryTerm):
     @overload  # type: ignore[override]
     def sweep(
         self,
-        var: CellVariable[AnyUnit] | None = None,
+        var: None = None,
         solver: Solver | None = None,
         boundaryConditions: Sequence[BoundaryCondition] = (),
         dt: float | None = None,
@@ -55,7 +56,7 @@ class _CoupledBinaryTerm(_AbstractBinaryTerm):
     @overload
     def sweep(
         self,
-        var: CellVariable[AnyUnit] | None = None,
+        var: None = None,
         solver: Solver | None = None,
         boundaryConditions: Sequence[BoundaryCondition] = (),
         dt: float | None = None,
@@ -68,7 +69,7 @@ class _CoupledBinaryTerm(_AbstractBinaryTerm):
     @overload  # type: ignore[override]
     def justResidualVector(
         self,
-        var: CellVariable[AnyUnit] | None = None,
+        var: None = None,
         solver: Solver | None = None,
         boundaryConditions: Sequence[BoundaryCondition] = (),
         dt: float | None = None,
@@ -78,7 +79,7 @@ class _CoupledBinaryTerm(_AbstractBinaryTerm):
     @overload
     def justResidualVector(
         self,
-        var: CellVariable[AnyUnit] | None = None,
+        var: None = None,
         solver: Solver | None = None,
         boundaryConditions: Sequence[BoundaryCondition] = (),
         dt: float | None = None,
@@ -89,7 +90,7 @@ class _CoupledBinaryTerm(_AbstractBinaryTerm):
     @overload  # type: ignore[override]
     def residualVectorAndNorm(
         self,
-        var: CellVariable[AnyUnit] | None = None,
+        var: None = None,
         solver: Solver | None = None,
         boundaryConditions: Sequence[BoundaryCondition] = (),
         dt: float | None = None,
@@ -99,7 +100,7 @@ class _CoupledBinaryTerm(_AbstractBinaryTerm):
     @overload
     def residualVectorAndNorm(
         self,
-        var: CellVariable[AnyUnit] | None = None,
+        var: None = None,
         solver: Solver | None = None,
         boundaryConditions: Sequence[BoundaryCondition] = (),
         dt: float | None = None,
@@ -109,7 +110,7 @@ class _CoupledBinaryTerm(_AbstractBinaryTerm):
     ) -> tuple[AnyArray, np.float64]: ...
     def justErrorVector(  # type: ignore[override]
         self,
-        var: CellVariable[AnyUnit] | None = None,
+        var: None = None,
         solver: Solver | None = None,
         boundaryConditions: Sequence[BoundaryCondition] = (),
         dt: float = 1.0,

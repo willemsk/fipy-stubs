@@ -17,7 +17,7 @@ from fipy.variables.faceVariable import FaceVariable
 __all__ = ["AbstractMesh", "MeshAdditionError"]
 
 # A NumPy array on the left side of a mesh operates on each element of the
-# array, so the reflected operators do not accept an array.
+# array. So the reflected operators do not accept an array.
 _RNumeric: TypeAlias = Scalar | Sequence[Scalar] | Sequence[Sequence[Scalar]]
 
 class MeshAdditionError(Exception): ...

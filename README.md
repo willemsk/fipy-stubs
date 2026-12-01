@@ -157,7 +157,8 @@ Defects of FiPy 4.0.3 that the stubs and the tests show:
   `v | c` raise `TypeError` if `c` is a `CellVariable` or a
   `FaceVariable`. The stubs give `Never`. `v.dot(c)` gives
   `NotImplemented` and no error, and the stubs give that type.
-- A `FaceVariable` with a term raises `TypeError`. The stubs give `Never`.
+- If `f` is a `FaceVariable`, then `f + term`, `f - term`, `term + f`,
+  `term - f` and `term == f` raise `TypeError`. The stubs give `Never`.
 - `AdvectionTerm`, `FirstOrderAdvectionTerm` and `ResidualTerm` cannot
   make a negative copy. So `-term`, `factor * term`, `other - term` and
   `other == term` raise `TypeError`. The stubs give `Never`.
@@ -166,11 +167,12 @@ Defects of FiPy 4.0.3 that the stubs and the tests show:
   `NotImplementedError`. The stubs give `Never`.
 - `factor * mesh` raises an error for each mesh, except a 3D `Mesh`. Use
   `mesh * factor`. The stubs give `Never`.
-- The `scale` of `UniformGrid2D` and `UniformGrid3D`, the
-  `cellToFaceDistanceVectors` and `cellDistanceVectors` of the uniform
-  grids, the `scaledFaceToCellDistances` of the 1D and 3D uniform grids,
-  and the `physicalShape` of `Tri2D` and `SkewedGrid2D` raise an error.
-  The stubs give `Never`.
+- These properties raise an error, and the stubs give `Never`:
+  - `scale` of `UniformGrid2D` and `UniformGrid3D`.
+  - `cellToFaceDistanceVectors` and `cellDistanceVectors` of the uniform
+    grids.
+  - `scaledFaceToCellDistances` of `UniformGrid1D` and `UniformGrid3D`.
+  - `physicalShape` of `Tri2D` and `SkewedGrid2D`.
 - A grid factory with a scalar `PhysicalField` spacing raises
   `TypeError`. An array of spacings with a unit is correct.
 - `numerix.sum` raises `AttributeError` for a list, and `TypeError` for a

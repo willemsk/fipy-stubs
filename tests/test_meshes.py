@@ -112,6 +112,13 @@ def test_a_non_uniform_grid_needs_a_count_for_a_scalar_spacing() -> None:
     with_unit = Grid1D(dx=PhysicalField(value=[1.0, 2.0], unit="m"))
     assert_type(with_unit, NonUniformGrid1D)
     assert isinstance(with_unit, NonUniformGrid1D)
+    # With a list on one axis, an array on another axis is correct.
+    mixed = Grid2D(dx=[1.0, 2.0], dy=np.array(object=[1.0, 2.0, 3.0]))
+    assert_type(mixed, NonUniformGrid2D)
+    assert isinstance(mixed, NonUniformGrid2D)
+    flipped = CylindricalGrid2D(dr=np.array(object=[1.0, 2.0]), dz=[1.0, 2.0])
+    assert_type(flipped, CylindricalNonUniformGrid2D)
+    assert isinstance(flipped, CylindricalNonUniformGrid2D)
 
 
 def test_the_spacings_of_a_non_uniform_grid() -> None:

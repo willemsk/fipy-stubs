@@ -175,6 +175,9 @@ def test_take_and_sum_need_arrays() -> None:
     one = numerix.take(a=values, indices=0)
     assert_type(one, "NDArray[Any] | np.generic")
     assert isinstance(one, np.float64)
+    other = numerix.take(a=values, indices=np.int64(0))
+    assert_type(other, "NDArray[Any] | np.generic")
+    assert isinstance(other, np.float64)
     some = numerix.take(a=values, indices=[0, 2])
     assert_type(some, NDArray[Any])
     assert isinstance(some, np.ndarray)
@@ -214,6 +217,8 @@ def test_communicator_norms() -> None:
     assert float(serialComm.Norm2(vec=2.0)) == 2.0
     with pytest.raises(expected_exception=TypeError):
         serialComm.Norm2(vec=[3.0, 4.0])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+    with pytest.raises(expected_exception=TypeError):
+        numerix.L2norm(arr=[3.0, 4.0])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
     target = np.zeros(shape=3)
     putAdd(vector=target, ids=np.array(object=[0, 2]), additionVector=[1.0, 2.0])
     assert list(target) == [1.0, 0.0, 2.0]

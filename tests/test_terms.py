@@ -20,6 +20,7 @@ from fipy.matrices.scipyMatrix import (
     _ScipyMeshMatrix,  # pyright: ignore[reportPrivateUsage]
 )
 from fipy.matrices.sparseMatrix import _SparseMatrix  # pyright: ignore[reportPrivateUsage]
+from fipy.terms import SolutionVariableNumberError
 from fipy.terms.binaryTerm import _BinaryTerm  # pyright: ignore[reportPrivateUsage]
 from fipy.terms.coupledBinaryTerm import (
     _CoupledBinaryTerm,  # pyright: ignore[reportPrivateUsage]
@@ -149,6 +150,9 @@ def test_coupled_equations_give_coupled_variables() -> None:
         return float(np.max(a=np.abs(RHSvector.value)))
 
     assert_type(coupled.sweep(dt=1.0, residualFn=norm), float)
+    # FiPy finds the variables of coupled equations itself.
+    with pytest.raises(expected_exception=SolutionVariableNumberError):
+        coupled.sweep(var=a, dt=1.0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
     # FiPy cannot multiply or copy coupled equations.
     with pytest.raises(expected_exception=NotImplementedError):
         assert_never(2 * coupled)

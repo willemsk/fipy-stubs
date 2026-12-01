@@ -28,8 +28,10 @@ __all__ = ["Grid3D", "Grid2D", "Grid1D", "CylindricalGrid2D", "CylindricalGrid1D
 #   of cells, for example ny. Without it, FiPy raises TypeError, so the
 #   overloads do not accept that call.
 # - FiPy looks at the shape of a NumPy array, so an array can give either
-#   class: the result is a union.
+#   class: the result is a union. With a list on another axis, the grid is
+#   non-uniform.
 _Spacings: TypeAlias = Sequence[float] | PhysicalField
+_SpacingsOrArray: TypeAlias = _Spacings | AnyArray
 _Spacing: TypeAlias = float | AnyArray
 
 @overload
@@ -49,7 +51,35 @@ def Grid3D(
 @overload
 def Grid3D(
     dx: _Spacings,
+    dy: _SpacingsOrArray,
+    dz: _SpacingsOrArray,
+    nx: int | None = None,
+    ny: int | None = None,
+    nz: int | None = None,
+    Lx: float | None = None,
+    Ly: float | None = None,
+    Lz: float | None = None,
+    overlap: int = 2,
+    communicator: CommWrapper = ...,
+) -> NonUniformGrid3D: ...
+@overload
+def Grid3D(
+    dx: AnyArray,
     dy: _Spacings,
+    dz: _SpacingsOrArray,
+    nx: int | None = None,
+    ny: int | None = None,
+    nz: int | None = None,
+    Lx: float | None = None,
+    Ly: float | None = None,
+    Lz: float | None = None,
+    overlap: int = 2,
+    communicator: CommWrapper = ...,
+) -> NonUniformGrid3D: ...
+@overload
+def Grid3D(
+    dx: AnyArray,
+    dy: AnyArray,
     dz: _Spacings,
     nx: int | None = None,
     ny: int | None = None,
@@ -178,6 +208,17 @@ def Grid2D(
 @overload
 def Grid2D(
     dx: _Spacings,
+    dy: _SpacingsOrArray,
+    nx: int | None = None,
+    ny: int | None = None,
+    Lx: float | None = None,
+    Ly: float | None = None,
+    overlap: int = 2,
+    communicator: CommWrapper = ...,
+) -> NonUniformGrid2D: ...
+@overload
+def Grid2D(
+    dx: AnyArray,
     dy: _Spacings,
     nx: int | None = None,
     ny: int | None = None,
@@ -269,6 +310,24 @@ def CylindricalGrid2D(
 @overload
 def CylindricalGrid2D(
     dr: _Spacings,
+    dz: _SpacingsOrArray,
+    nr: int | None = None,
+    nz: int | None = None,
+    Lr: float | None = None,
+    Lz: float | None = None,
+    dx: float = 1.0,
+    dy: float = 1.0,
+    nx: int | None = None,
+    ny: int | None = None,
+    Lx: float | None = None,
+    Ly: float | None = None,
+    origin: Numeric = ((0,), (0,)),
+    overlap: int = 2,
+    communicator: CommWrapper = ...,
+) -> CylindricalNonUniformGrid2D: ...
+@overload
+def CylindricalGrid2D(
+    dr: AnyArray,
     dz: _Spacings,
     nr: int | None = None,
     nz: int | None = None,
@@ -332,6 +391,25 @@ def CylindricalGrid2D(
     Lz: float | None = None,
     *,
     dx: _Spacings,
+    dy: _SpacingsOrArray,
+    nx: int | None = None,
+    ny: int | None = None,
+    Lx: float | None = None,
+    Ly: float | None = None,
+    origin: Numeric = ((0,), (0,)),
+    overlap: int = 2,
+    communicator: CommWrapper = ...,
+) -> CylindricalNonUniformGrid2D: ...
+@overload
+def CylindricalGrid2D(
+    dr: None = None,
+    dz: None = None,
+    nr: int | None = None,
+    nz: int | None = None,
+    Lr: float | None = None,
+    Lz: float | None = None,
+    *,
+    dx: AnyArray,
     dy: _Spacings,
     nx: int | None = None,
     ny: int | None = None,
