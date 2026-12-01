@@ -1,0 +1,9 @@
+from fipy.meshes.representations.abstractRepresentation import _AbstractRepresentation
+
+__docformat__: str
+
+class _MeshRepresentation(_AbstractRepresentation):
+    def getstate(self): ...
+    @staticmethod
+    def setstate(mesh, state) -> None: ...
+    def repr(self): ...

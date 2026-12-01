@@ -1,0 +1,16 @@
+from _typeshed import Incomplete
+
+__all__ = ['Stepper']
+
+class Stepper:
+    vardata: Incomplete
+    def __init__(self, vardata=()) -> None: ...
+    def sweepFn(vardata, dt, *args, **kwargs): ...
+    sweepFn: Incomplete
+    def successFn(vardata, dt, dtPrev, elapsed, *args, **kwargs) -> None: ...
+    successFn: Incomplete
+    def failFn(vardata, dt, *args, **kwargs) -> None: ...
+    failFn: Incomplete
+    dtMin: Incomplete
+    elapsed: float
+    def step(self, dt, dtTry=None, dtMin=None, dtPrev=None, sweepFn=None, successFn=None, failFn=None, *args, **kwargs): ...

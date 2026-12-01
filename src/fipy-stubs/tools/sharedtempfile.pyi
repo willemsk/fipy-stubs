@@ -1,0 +1,3 @@
+__all__ = ['SharedTemporaryFile']
+
+def SharedTemporaryFile(mode: str = 'w+b', buffering: int = -1, encoding=None, newline=None, suffix: str = '', prefix=..., dir=None, delete: bool = True, communicator=...): ...

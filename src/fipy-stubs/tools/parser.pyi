@@ -1,0 +1,3 @@
+__all__ = ['parse']
+
+def parse(larg, action=None, type=None, default=None): ...

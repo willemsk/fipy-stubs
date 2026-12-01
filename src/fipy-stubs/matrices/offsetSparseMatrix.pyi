@@ -1,0 +1,3 @@
+__all__ = ['OffsetSparseMatrix']
+
+def OffsetSparseMatrix(SparseMatrix, numberOfVariables, numberOfEquations, equationIndex, varIndex): ...

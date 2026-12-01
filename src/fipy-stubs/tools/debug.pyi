@@ -1,0 +1,3 @@
+__all__ = ['PRINT']
+
+def PRINT(label, arg: str = '', stall: bool = True) -> None: ...

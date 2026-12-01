@@ -1,0 +1,3 @@
+from fipy.variables.variable import Variable as Variable
+
+class _Constant(Variable): ...

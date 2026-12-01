@@ -1,0 +1,6 @@
+from fipy.terms.firstOrderAdvectionTerm import FirstOrderAdvectionTerm
+
+__all__ = ['AdvectionTerm']
+
+class AdvectionTerm(FirstOrderAdvectionTerm): ...
+class __AdvectionTerm(FirstOrderAdvectionTerm): ...

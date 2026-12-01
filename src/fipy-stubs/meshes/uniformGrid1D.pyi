@@ -1,0 +1,16 @@
+from _typeshed import Incomplete
+from fipy.meshes.uniformGrid import UniformGrid
+
+__all__ = ['UniformGrid1D']
+
+class UniformGrid1D(UniformGrid):
+    args: Incomplete
+    def __init__(self, dx: float = 1.0, nx: int = 1, origin=(0,), overlap: int = 2, communicator=..., _RepresentationClass=..., _TopologyClass=...) -> None: ...
+    exteriorFaces: Incomplete
+    @property
+    def faceNormals(self): ...
+    def __mul__(self, factor): ...
+    @property
+    def vertexCoords(self): ...
+    @property
+    def faceCellIDs(self): ...
