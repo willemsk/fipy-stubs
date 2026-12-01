@@ -1,13 +1,5 @@
-from .preconditioners import *
-from .linearCGSSolver import *
-from .linearCGSolver import *
-from .linearGMRESSolver import *
-from .linearLUSolver import *
-from .linearBicgstabSolver import *
-from .trilinosMLTest import *
-from . import aztecConvergence as aztecConvergence
+# Stage 2: this solver suite needs a library that the checks do not install.
+# The stub does not describe the suite yet.
+from _typeshed import Incomplete
 
-DefaultSolver = LinearGMRESSolver
-DefaultAsymmetricSolver = LinearGMRESSolver
-DummySolver = DefaultSolver
-GeneralSolver = DefaultSolver
+def __getattr__(name: str) -> Incomplete: ...

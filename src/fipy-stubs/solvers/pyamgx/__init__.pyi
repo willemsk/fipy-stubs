@@ -1,15 +1,5 @@
-from .preconditioners import *
-from .pyAMGXSolver import *
-from .linearCGSolver import *
-from .linearGMRESSolver import *
-from .linearFGMRESSolver import *
-from .linearBiCGStabSolver import *
-from .linearLUSolver import *
-from .aggregationAMGSolver import *
-from .classicalAMGSolver import *
-from . import pyamgxConvergence as pyamgxConvergence
+# Stage 2: this solver suite needs a library that the checks do not install.
+# The stub does not describe the suite yet.
+from _typeshed import Incomplete
 
-DefaultSolver = LinearCGSolver
-DefaultAsymmetricSolver = LinearLUSolver
-DummySolver = DefaultSolver
-GeneralSolver = LinearLUSolver
+def __getattr__(name: str) -> Incomplete: ...

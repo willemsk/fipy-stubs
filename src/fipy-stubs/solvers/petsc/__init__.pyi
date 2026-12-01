@@ -1,13 +1,5 @@
-from .linearLUSolver import *
-from .linearCGSolver import *
-from .linearGMRESSolver import *
-from .linearBicgSolver import *
-from .linearCGSSolver import *
-from .dummySolver import *
-from .preconditioners import *
-from . import petscConvergence as petscConvergence
+# Stage 2: this solver suite needs a library that the checks do not install.
+# The stub does not describe the suite yet.
+from _typeshed import Incomplete
 
-DefaultSolver = LinearGMRESSolver
-DefaultAsymmetricSolver = LinearGMRESSolver
-DummySolver = DummySolver
-GeneralSolver = DefaultSolver
+def __getattr__(name: str) -> Incomplete: ...

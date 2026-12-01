@@ -1,5 +1,7 @@
 from _typeshed import Incomplete
-from enthought.mayavi.plugins.app import Mayavi
+
+# Stage 2: Mayavi is not installed, so the base class is not known.
+Mayavi = Incomplete
 
 __all__ = ['MayaviDaemon', 'main']
 
