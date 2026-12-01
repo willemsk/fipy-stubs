@@ -5,6 +5,15 @@ from fipy.terms import *
 from fipy.tools import *
 from fipy.variables import *
 from fipy.viewers import *
+from fipy import (
+    boundaryConditions as boundaryConditions,
+    meshes as meshes,
+    solvers as solvers,
+    terms as terms,
+    tools as tools,
+    variables as variables,
+    viewers as viewers,
+)
 from fipy.tools import parallelComm as parallelComm
 from fipy.tools.logging import environment as environment
 

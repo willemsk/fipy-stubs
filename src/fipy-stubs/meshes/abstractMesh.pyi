@@ -1,4 +1,4 @@
-from typing import Never
+from typing_extensions import Never
 
 import numpy as np
 from numpy.typing import NDArray

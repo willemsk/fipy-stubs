@@ -1,6 +1,6 @@
-from typing import Never, overload
+from typing import overload
 
-from typing_extensions import TypeVar
+from typing_extensions import Never, TypeVar
 
 from fipy._typing import AnyArray, AnyUnit, NoUnit, Numeric, Operand, UnitLike
 from fipy.boundaryConditions.constraint import Constraint
