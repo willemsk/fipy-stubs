@@ -24,6 +24,9 @@ dev = [
     "mypy",
     "pyright[nodejs]",
     "ruff",
+    "pytest>=9.2.0",
+    "scipy-stubs>=1.15.3.0",
+    "typing-extensions>=4.16.0",
 ]
 
 [tool.hatch.build.targets.wheel]
