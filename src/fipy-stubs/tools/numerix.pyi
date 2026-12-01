@@ -1289,7 +1289,7 @@ _Takeable: TypeAlias = (
 @overload
 def take(a: PhysicalField, indices: Numeric, axis: int = 0, fill_value: float | None = None) -> PhysicalField: ...
 @overload
-def take(
+def take(  # type: ignore[overload-overlap, unused-ignore]
     a: _Takeable, indices: int | np.integer[Any], axis: int = 0, fill_value: float | None = None
 ) -> ArrayOrScalar: ...
 @overload
