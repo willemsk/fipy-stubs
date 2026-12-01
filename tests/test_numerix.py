@@ -9,7 +9,7 @@ from fipy import CellVariable, FaceVariable, Grid1D, PhysicalField, Variable
 from fipy.tools import numerix, serialComm
 from fipy.tools.vector import putAdd
 from numpy.typing import NDArray
-from typing_extensions import assert_type
+from typing_extensions import assert_never, assert_type
 
 if TYPE_CHECKING:
     from fipy._typing import AnyUnit
@@ -165,6 +165,9 @@ def test_helpers_with_the_variable_second() -> None:
     with_unit = CellVariable(mesh=mesh, value=1.0, unit="m")
     norm = numerix.L2norm(arr=with_unit)
     assert isinstance(norm, np.float64)
+    # sqrtDot needs an array of vectors before a variable.
+    with pytest.raises(expected_exception=IndexError):
+        numerix.sqrtDot(a1=1.0, a2=mesh.cellCenters)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
 
 
 def test_take_and_sum_need_arrays() -> None:
@@ -179,6 +182,10 @@ def test_take_and_sum_need_arrays() -> None:
         numerix.take(a=1.0, indices=[0])  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
     with pytest.raises(expected_exception=AttributeError):
         numerix.sum(arr=[1.0, 2.0])  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
+    # A Python number is correct, but a NumPy scalar raises TypeError.
+    assert isinstance(numerix.sum(arr=3.0), np.float64)
+    with pytest.raises(expected_exception=TypeError):
+        assert_never(numerix.sum(arr=np.float64(3.0)))
 
 
 def test_ufuncs_of_a_physical_field() -> None:
@@ -196,7 +203,7 @@ def test_max_and_min_of_numerix_do_not_take_a_variable() -> None:
     mesh = Grid1D(nx=3, dx=1.0)
     c = CellVariable(mesh=mesh, value=[1.0, 2.0, 3.0])
     with pytest.raises(expected_exception=TypeError):
-        numerix.max(c)
+        numerix.max(a=c)
     assert float(c.max()) == 3.0
 
 
@@ -204,6 +211,7 @@ def test_communicator_norms() -> None:
     assert_type(serialComm.MaxAll(vec=[1.0, 2.0]), "NDArray[Any] | np.generic | float")
     assert isinstance(serialComm.MaxAll(vec=[1.0, 2.0]), float)
     assert isinstance(serialComm.Norm2(vec=np.array(object=[3.0, 4.0])), np.float64)
+    assert float(serialComm.Norm2(vec=2.0)) == 2.0
     with pytest.raises(expected_exception=TypeError):
         serialComm.Norm2(vec=[3.0, 4.0])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
     target = np.zeros(shape=3)

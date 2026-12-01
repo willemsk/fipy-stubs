@@ -109,13 +109,20 @@ Types that are not precise:
 - `DiffusionTerm()` without a coefficient, and a tuple of coefficients,
   keep a tuple. Then `*` and `/` raise `TypeError`. The stubs cannot see
   the difference with a list.
+- The overloads of the grid factories for a non-uniform grid take the
+  number of cells as a keyword. In `CylindricalGrid2D`, they use one set
+  of names: `dr`, `dz`, `nr` and `nz`, or `dx`, `dy`, `nx` and `ny`.
+  FiPy also accepts a positional number and a mix of the two sets.
+- `sum()` of matrices does not type-check, because the stubs accept only
+  the number 0 in `matrix + number`. Use `functools.reduce` with
+  `operator.add`.
 - `np.exp(c)` and `np.ones(3) + c` give a variable at run time, but the
   stubs of NumPy give an array. Use `numerix.exp(c)` and `c + np.ones(3)`.
 - A ufunc of `numerix` without a variable argument has the types of NumPy.
   For a scalar, NumPy gives no precise type.
 - The VTK viewers keep tvtk objects, so `VTKViewer.dataset` and
   `VTKViewer.raw()` are `Incomplete`.
-- The stubs have 91 `# type: ignore` comments: 53 "override", 18
+- The stubs have 92 `# type: ignore` comments: 53 "override", 19
   "overload-overlap", 17 "misc" and 3 "assignment". Most of them are for
   the overloaded operators of the variables, for example `__eq__` that
   gives a variable, and for subclasses that narrow a type or give
@@ -148,8 +155,8 @@ Defects of FiPy 4.0.3 that the stubs and the tests show:
   `FaceVariable`. Put the variable first.
 - `Variable` has no reflected `%`, `&` and `|`. So `v % c`, `v & c` and
   `v | c` raise `TypeError` if `c` is a `CellVariable` or a
-  `FaceVariable`. `v.dot(c)` gives `NotImplemented`. The stubs give
-  `Never`.
+  `FaceVariable`. The stubs give `Never`. `v.dot(c)` gives
+  `NotImplemented` and no error, and the stubs give that type.
 - A `FaceVariable` with a term raises `TypeError`. The stubs give `Never`.
 - `AdvectionTerm`, `FirstOrderAdvectionTerm` and `ResidualTerm` cannot
   make a negative copy. So `-term`, `factor * term`, `other - term` and
@@ -166,8 +173,12 @@ Defects of FiPy 4.0.3 that the stubs and the tests show:
   The stubs give `Never`.
 - A grid factory with a scalar `PhysicalField` spacing raises
   `TypeError`. An array of spacings with a unit is correct.
-- `numerix.sum` raises `AttributeError` for a list, and `numerix.take`
-  raises `TypeError` for a number. The stubs do not accept these values.
+- `numerix.sum` raises `AttributeError` for a list, and `TypeError` for a
+  NumPy scalar or a bool. The stubs do not accept a list, and give `Never`
+  for the other values. `numerix.take` raises `TypeError` for a number.
+- A `CylindricalGrid1D` or a `SphericalGrid1D` from a list of spacings
+  keeps the list. Then `mesh * factor` and `mesh / factor` raise an
+  error. Give a NumPy array of spacings instead.
 - A matplotlib viewer without a title has the title `None`.
 - `MultiViewer` does not call `AbstractViewer.__init__`, so it has no
   `vars`, `title` or `limits` at run time. The stubs still give them,

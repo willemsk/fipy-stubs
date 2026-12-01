@@ -1,12 +1,12 @@
 from collections.abc import Sequence
-from typing import Literal, TypeAlias, overload
+from typing import Any, Literal, TypeAlias, overload
 
 import numpy as np
 import scipy.sparse as sp
 from scipy.io import mmwrite as mmwrite
 from typing_extensions import Self
 
-from fipy._typing import AnyArray, FloatArray, Numeric
+from fipy._typing import AnyArray, FloatArray, IntArray, Numeric
 from fipy.matrices.sparseMatrix import _IndexArray, _SparseMatrix
 from fipy.meshes.abstractMesh import AbstractMesh
 from fipy.tools import numerix as numerix
@@ -17,6 +17,9 @@ __docformat__: str
 
 _CSR: TypeAlias = sp.csr_matrix[np.float64]
 _CSROrCSC: TypeAlias = sp.csr_matrix[np.float64] | sp.csc_matrix[np.float64]
+# The indices of take. A tuple is a list of indices, as for NumPy.
+_Index: TypeAlias = int | np.integer[Any]
+_Indices: TypeAlias = Sequence[int] | IntArray
 
 # A matrix of the SciPy solver suite. It holds a SciPy sparse matrix of
 # float64. The matrices that FiPy assembles hold a CSR matrix. The
@@ -54,10 +57,16 @@ class _ScipyMatrix(_SparseMatrix):
     def asformat(self, format: str | None, copy: bool = False) -> sp.spmatrix[np.float64]: ...
     def put(self, vector: Numeric, id1: Numeric, id2: Numeric, overlapping: bool = False) -> None: ...
     def putDiagonal(self, vector: Numeric) -> None: ...
-    # Two scalar indices give a number. Two lists of indices give a dense
-    # numpy.matrix.
+    # Two scalar indices give a number. A scalar index and a list of indices
+    # give a sparse row or column. Two lists of indices give a dense
+    # numpy.matrix. The stubs of NumPy 2.2 report an overlap of the NumPy
+    # integers with Numeric, and newer stubs do not.
     @overload
-    def take(self, id1: int, id2: int) -> np.float64: ...
+    def take(self, id1: _Index, id2: _Index) -> np.float64: ...  # type: ignore[overload-overlap, unused-ignore]
+    @overload
+    def take(self, id1: _Index, id2: _Indices) -> _CSR: ...
+    @overload
+    def take(self, id1: _Indices, id2: _Index) -> _CSR: ...
     @overload
     def take(self, id1: Numeric, id2: Numeric) -> np.matrix[tuple[int, int], np.dtype[np.float64]]: ...
     def takeDiagonal(self) -> FloatArray: ...

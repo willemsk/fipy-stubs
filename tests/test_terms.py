@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
+import scipy.sparse as sp
 from fipy import (
     AdvectionTerm,
     CellVariable,
@@ -238,6 +239,12 @@ def test_the_scipy_matrix() -> None:
     corner = matrix.take(id1=0, id2=0)
     assert_type(corner, np.float64)
     assert isinstance(corner, np.float64)
+    assert isinstance(matrix.take(id1=np.int64(0), id2=np.int64(0)), np.float64)
+    # A scalar index and a list of indices give a sparse row.
+    row = matrix.take(id1=0, id2=[0, 1])
+    assert_type(row, "sp.csr_matrix[np.float64]")
+    assert isinstance(row, sp.csr_matrix)
+    assert row.shape == (1, 2)
     product = matrix * [1.0, 1.0, 1.0]
     assert_type(product, NDArray[np.float64])
     assert isinstance(product, np.ndarray)

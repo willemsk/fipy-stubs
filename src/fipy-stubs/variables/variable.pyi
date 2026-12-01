@@ -1,5 +1,6 @@
 import weakref
 from collections.abc import Iterator
+from types import NotImplementedType
 from typing import Generic, overload
 
 import numpy as np
@@ -286,7 +287,7 @@ class Variable(Generic[_U_co]):
         opShape: tuple[int, ...] | None = None,
         operatorClass: type[Variable[AnyUnit]] | None = None,
         axis: int = 0,
-    ) -> Never: ...
+    ) -> NotImplementedType: ...
     @overload
     def dot(
         self: Variable[NoUnit],
