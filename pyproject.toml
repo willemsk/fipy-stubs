@@ -39,3 +39,40 @@ include = ["src/fipy-stubs", "README.md", "LICENSE", "NOTICE-FiPy.rst"]
 # The editable install puts src/ on the path, so that mypy and pyright find
 # src/fipy-stubs during development.
 dev-mode-dirs = ["src"]
+
+[tool.mypy]
+# mypy checks the stubs and the tests in strict mode.
+strict = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+# Stage 2: these stubs are not complete yet.
+module = [
+    "fipy.viewers.*",
+    "fipy.matrices.petscMatrix",
+    "fipy.matrices.trilinosMatrix",
+    "fipy.solvers.petsc",
+    "fipy.solvers.trilinos",
+    "fipy.solvers.pyamgx",
+    "fipy.solvers.pyAMG.preconditioners",
+]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_any_generics = false
+disallow_subclassing_any = false
+
+[tool.pyright]
+# pyright checks the typed usage tests. pyright does not check the stubs
+# themselves.
+include = ["tests"]
+typeCheckingMode = "strict"
+# fipy._typing exists only in the stubs, so it has no source module.
+reportMissingModuleSource = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# FiPy 4.0.3 imports numpy.core, which NumPy 2 deprecates.
+filterwarnings = ["ignore:numpy.core is deprecated:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
