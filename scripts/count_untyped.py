@@ -2,7 +2,11 @@
 
 A place is a parameter, a return or a module or class variable. A place is
 not complete if it has no annotation, or if its annotation contains
-``Incomplete`` or ``Any``. Run: ``uv run --locked python scripts/count_untyped.py``.
+``Incomplete`` or ``Any``. For a type alias, the script examines the value
+of the alias. Run: ``uv run --locked python scripts/count_untyped.py``.
+
+The script shows the stage 2 modules (the solver suites that need other
+libraries, their matrices and the viewers) apart from the stage 1 modules.
 """
 
 import ast
@@ -12,6 +16,15 @@ from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "src" / "fipy-stubs"
 LOOSE = ("Incomplete", "Any")
+STAGE2 = (
+    "viewers/",
+    "solvers/petsc/",
+    "solvers/trilinos/",
+    "solvers/pyamgx/",
+    "solvers/pyAMG/",
+    "matrices/petscMatrix.pyi",
+    "matrices/trilinosMatrix.pyi",
+)
 
 
 def loose(annotation: ast.expr | None) -> bool:
@@ -41,7 +54,8 @@ def count(path: pathlib.Path) -> tuple[int, int]:
                 open_ += loose(node.returns)
         elif isinstance(node, ast.AnnAssign):
             total += 1
-            open_ += loose(node.annotation)
+            alias = isinstance(node.annotation, ast.Name) and node.annotation.id == "TypeAlias"
+            open_ += loose(node.value if alias else node.annotation)
     return total, open_
 
 
@@ -51,6 +65,8 @@ def main() -> None:
     for path in sorted(ROOT.rglob("*.pyi")):
         rel = path.relative_to(ROOT)
         package = rel.parts[0] if len(rel.parts) > 1 else "(top)"
+        if rel.as_posix().startswith(STAGE2):
+            package = "stage 2: " + package
         total, open_ = count(path)
         by_package[package] += total
         open_by_package[package] += open_
@@ -58,6 +74,11 @@ def main() -> None:
     for package in sorted(by_package):
         t, o = by_package[package], open_by_package[package]
         print(f"{package:{width}}  {t - o:5d} of {t:5d} complete")
+    for stage, keep in (("stage 1", False), ("stage 2", True)):
+        names = [p for p in by_package if p.startswith("stage 2") == keep]
+        t = sum(by_package[p] for p in names)
+        o = sum(open_by_package[p] for p in names)
+        print(f"{stage:{width}}  {t - o:5d} of {t:5d} complete ({100 * (t - o) / t:.1f} %)")
     t, o = sum(by_package.values()), sum(open_by_package.values())
     print(f"{'all':{width}}  {t - o:5d} of {t:5d} complete ({100 * (t - o) / t:.1f} %)")
     sys.exit(0)
