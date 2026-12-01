@@ -1,7 +1,8 @@
+from typing_extensions import Never
+
 from fipy.meshes.mesh2D import Mesh2D
 from fipy.meshes.representations.abstractRepresentation import _AbstractRepresentation
 from fipy.meshes.topologies.abstractTopology import _AbstractTopology
-from fipy.tools.dimensions.physicalField import PhysicalField
 
 __all__ = ["Tri2D"]
 
@@ -26,7 +27,8 @@ class Tri2D(Mesh2D):
         _RepresentationClass: type[_AbstractRepresentation] = ...,
         _TopologyClass: type[_AbstractTopology] = ...,
     ) -> None: ...
+    # FiPy 4.0.3 raises TypeError, because it multiplies a float by a dict.
     @property
-    def physicalShape(self) -> PhysicalField: ...
+    def physicalShape(self) -> Never: ...
     @property
     def shape(self) -> tuple[int, int]: ...

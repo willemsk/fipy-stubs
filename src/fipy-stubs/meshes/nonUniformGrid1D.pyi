@@ -9,7 +9,8 @@ from fipy.tools.dimensions.physicalField import PhysicalField
 __all__ = ["NonUniformGrid1D"]
 
 class NonUniformGrid1D(Mesh1D):
-    dx: FloatArray
+    # A scalar spacing gives a number. A list of spacings gives an array.
+    dx: float | FloatArray
     nx: int
     overlap: dict[str, int]
     numberOfVertices: int

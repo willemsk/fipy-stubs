@@ -1,4 +1,10 @@
+from typing import overload
+
+from typing_extensions import Self
+
 from fipy._typing import Numeric
+from fipy.meshes.abstractMesh import AbstractMesh, _RNumeric
+from fipy.meshes.mesh import Mesh
 from fipy.meshes.nonUniformGrid3D import NonUniformGrid3D
 from fipy.tools.comms.commWrapper import CommWrapper
 
@@ -18,6 +24,16 @@ class _BasePeriodicGrid3D(NonUniformGrid3D):
         *args: object,
         **kwargs: object,
     ) -> None: ...
+    # A vector moves the grid, and the grid keeps its class.
+    @overload
+    def __add__(self, other: AbstractMesh) -> Mesh: ...
+    @overload
+    def __add__(self, other: Numeric) -> Self: ...
+    @overload
+    def __radd__(self, other: AbstractMesh) -> Mesh: ...
+    @overload
+    def __radd__(self, other: _RNumeric) -> Self: ...
+    def __sub__(self, other: Numeric) -> Self: ...
 
 class PeriodicGrid3D(_BasePeriodicGrid3D): ...
 class PeriodicGrid3DLeftRight(_BasePeriodicGrid3D): ...
