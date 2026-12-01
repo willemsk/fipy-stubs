@@ -55,7 +55,6 @@ class CellVariable(MeshVariable[_U_co]):
     def __call__(
         self, points: Numeric | None = None, order: int = 0, nearestCellIDs: Numeric | None = None
     ) -> AnyArray | PhysicalField: ...
-    volumeAverage: Variable[AnyUnit]
     @property
     def cellVolumeAverage(self) -> Variable[_U_co]: ...
     @property
@@ -77,7 +76,6 @@ class CellVariable(MeshVariable[_U_co]):
     @property
     def old(self) -> CellVariable[_U_co]: ...
     def updateOld(self) -> None: ...
-    faceConstraints: list[Constraint]
     def constrain(self, value: Operand | Constraint, where: Numeric | Variable[AnyUnit] | None = None) -> None: ...
     def release(self, constraint: Constraint) -> None: ...
     def copy(self) -> CellVariable[_U_co]: ...
@@ -93,6 +91,20 @@ class CellVariable(MeshVariable[_U_co]):
     ) -> CellVariable[NoUnit]: ...
     @overload
     def dot(
+        self,
+        other: Operand,
+        opShape: tuple[int, ...] | None = None,
+        operatorClass: type[Variable[AnyUnit]] | None = None,
+    ) -> CellVariable[AnyUnit]: ...
+    @overload
+    def rdot(
+        self: CellVariable[NoUnit],
+        other: Numeric | Variable[NoUnit],
+        opShape: tuple[int, ...] | None = None,
+        operatorClass: type[Variable[AnyUnit]] | None = None,
+    ) -> CellVariable[NoUnit]: ...
+    @overload
+    def rdot(
         self,
         other: Operand,
         opShape: tuple[int, ...] | None = None,

@@ -156,3 +156,15 @@ def test_operators_without_a_reflected_form() -> None:
     # variable. assert_never then raises AssertionError.
     with pytest.raises(expected_exception=AssertionError):
         assert_never(Variable(value=[2.0]).dot(other=vector))
+
+
+def test_rdot_keeps_the_class() -> None:
+    mesh = Grid1D(nx=3, dx=1.0)
+    c = CellVariable(mesh=mesh, value=[1.0, 2.0, 4.0])
+    product = c.grad.rdot(other=c.grad)
+    assert_type(product, CellVariable)
+    assert isinstance(product, CellVariable)
+    assert isinstance(product.value, np.ndarray)
+    flux = c.faceGrad.rdot(other=c.faceGrad)
+    assert_type(flux, FaceVariable)
+    assert isinstance(flux, FaceVariable)

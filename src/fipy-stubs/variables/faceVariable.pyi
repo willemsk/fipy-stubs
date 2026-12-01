@@ -38,6 +38,20 @@ class FaceVariable(MeshVariable[_U_co]):
         opShape: tuple[int, ...] | None = None,
         operatorClass: type[Variable[AnyUnit]] | None = None,
     ) -> FaceVariable[AnyUnit]: ...
+    @overload
+    def rdot(
+        self: FaceVariable[NoUnit],
+        other: Numeric | Variable[NoUnit],
+        opShape: tuple[int, ...] | None = None,
+        operatorClass: type[Variable[AnyUnit]] | None = None,
+    ) -> FaceVariable[NoUnit]: ...
+    @overload
+    def rdot(
+        self,
+        other: Operand,
+        opShape: tuple[int, ...] | None = None,
+        operatorClass: type[Variable[AnyUnit]] | None = None,
+    ) -> FaceVariable[AnyUnit]: ...
     @property
     def mag(self) -> FaceVariable[_U_co]: ...
     # The operators give a FaceVariable that FiPy evaluates later. The result
