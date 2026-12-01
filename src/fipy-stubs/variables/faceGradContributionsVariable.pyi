@@ -1,7 +1,14 @@
-from _typeshed import Incomplete
+from typing_extensions import TypeVar
+
+from fipy._typing import AnyUnit, NoUnit
 from fipy.tools import numerix as numerix
+from fipy.variables.cellVariable import CellVariable
 from fipy.variables.faceVariable import FaceVariable as FaceVariable
 
-class _FaceGradContributions(FaceVariable):
-    var: Incomplete
-    def __init__(self, var) -> None: ...
+__all__: list[str] = []
+
+_U_co = TypeVar("_U_co", bound=AnyUnit, default=NoUnit, covariant=True)
+
+class _FaceGradContributions(FaceVariable[_U_co]):
+    var: CellVariable[_U_co]
+    def __init__(self, var: CellVariable[_U_co]) -> None: ...

@@ -1,8 +1,11 @@
-from _typeshed import Incomplete
-from fipy.variables.cellToFaceVariable import _CellToFaceVariable
+from collections.abc import Sequence
 
-__all__ = ['ScharfetterGummelFaceVariable']
+from fipy.boundaryConditions.boundaryCondition import BoundaryCondition
+from fipy.variables.cellToFaceVariable import _CellToFaceVariable
+from fipy.variables.cellVariable import CellVariable
+
+__all__ = ["ScharfetterGummelFaceVariable"]
 
 class ScharfetterGummelFaceVariable(_CellToFaceVariable):
-    bcs: Incomplete
-    def __init__(self, var, boundaryConditions=()) -> None: ...
+    bcs: Sequence[BoundaryCondition]
+    def __init__(self, var: CellVariable, boundaryConditions: Sequence[BoundaryCondition] = ()) -> None: ...

@@ -1,8 +1,8 @@
-from _typeshed import Incomplete
+from fipy.variables.distanceVariable import DistanceVariable
 from fipy.variables.faceVariable import FaceVariable
 
-__all__ = ['SurfactantConvectionVariable']
+__all__ = ["SurfactantConvectionVariable"]
 
 class SurfactantConvectionVariable(FaceVariable):
-    distanceVar: Incomplete
-    def __init__(self, distanceVar) -> None: ...
+    distanceVar: DistanceVariable
+    def __init__(self, distanceVar: DistanceVariable) -> None: ...

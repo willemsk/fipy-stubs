@@ -1,16 +1,20 @@
-from _typeshed import Incomplete
+from fipy._typing import Numeric
 from fipy.variables.cellVariable import CellVariable
+from fipy.variables.distanceVariable import DistanceVariable
 
-__all__ = ['SurfactantVariable']
+__all__ = ["SurfactantVariable"]
 
 class SurfactantVariable(CellVariable):
-    distanceVar: Incomplete
-    interfaceSurfactantVariable: Incomplete
-    def __init__(self, value: float = 0.0, distanceVar=None, name: str = 'surfactant variable', hasOld: bool = False) -> None: ...
+    distanceVar: DistanceVariable
+    interfaceSurfactantVariable: CellVariable | None
+    # FiPy needs distanceVar, although its default is None.
+    def __init__(
+        self,
+        value: Numeric = 0.0,
+        distanceVar: DistanceVariable | None = None,
+        name: str = "surfactant variable",
+        hasOld: bool = False,
+    ) -> None: ...
     @property
-    def interfaceVar(self): ...
-    def copy(self): ...
-
-class _InterfaceSurfactantVariable(CellVariable):
-    surfactantVar: Incomplete
-    def __init__(self, surfactantVar) -> None: ...
+    def interfaceVar(self) -> CellVariable: ...
+    def copy(self) -> SurfactantVariable: ...

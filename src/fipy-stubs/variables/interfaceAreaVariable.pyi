@@ -1,10 +1,12 @@
-from _typeshed import Incomplete
 from fipy.tools import numerix as numerix
 from fipy.tools.numerix import MA as MA
 from fipy.variables.cellVariable import CellVariable as CellVariable
+from fipy.variables.distanceVariable import DistanceVariable
+
+__all__: list[str] = []
 
 __docformat__: str
 
 class _InterfaceAreaVariable(CellVariable):
-    distanceVar: Incomplete
-    def __init__(self, distanceVar) -> None: ...
+    distanceVar: DistanceVariable
+    def __init__(self, distanceVar: DistanceVariable) -> None: ...
