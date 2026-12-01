@@ -5,8 +5,9 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pytest
-from fipy import CellVariable, FaceVariable, Grid1D, Variable
-from fipy.tools import numerix
+from fipy import CellVariable, FaceVariable, Grid1D, PhysicalField, Variable
+from fipy.tools import numerix, serialComm
+from fipy.tools.vector import putAdd
 from numpy.typing import NDArray
 from typing_extensions import assert_type
 
@@ -144,3 +145,69 @@ def test_each_ufunc_gives_a_variable(name: str) -> None:
         for result in results:
             assert np.asarray(result).shape == variable.shape
             assert isinstance(result, type(variable))
+
+
+def test_helpers_with_the_variable_second() -> None:
+    mesh = Grid1D(nx=3, dx=1.0)
+    c = CellVariable(mesh=mesh, value=[1.0, 2.0, 3.0])
+    close = numerix.isclose(first=1.0, second=c)
+    assert_type(close, CellVariable)
+    assert isinstance(close, CellVariable)
+    assert bool(close.value[0])
+    length = numerix.sqrtDot(a1=np.ones(shape=(1, 3)), a2=mesh.cellCenters)
+    assert_type(length, CellVariable)
+    assert isinstance(length, CellVariable)
+    same = numerix.isclose(
+        first=PhysicalField(value=1.0, unit="m"), second=PhysicalField(value=1.0, unit="m")
+    )
+    assert bool(same)
+    # The norms drop the unit.
+    with_unit = CellVariable(mesh=mesh, value=1.0, unit="m")
+    norm = numerix.L2norm(arr=with_unit)
+    assert isinstance(norm, np.float64)
+
+
+def test_take_and_sum_need_arrays() -> None:
+    values = np.array(object=[1.0, 2.0, 3.0])
+    one = numerix.take(a=values, indices=0)
+    assert_type(one, "NDArray[Any] | np.generic")
+    assert isinstance(one, np.float64)
+    some = numerix.take(a=values, indices=[0, 2])
+    assert_type(some, NDArray[Any])
+    assert isinstance(some, np.ndarray)
+    with pytest.raises(expected_exception=TypeError):
+        numerix.take(a=1.0, indices=[0])  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
+    with pytest.raises(expected_exception=AttributeError):
+        numerix.sum(arr=[1.0, 2.0])  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
+
+
+def test_ufuncs_of_a_physical_field() -> None:
+    # A scalar without a unit gives a NumPy scalar, not an array.
+    growth = numerix.exp(PhysicalField(value=1.0, unit=""))
+    assert_type(growth, "PhysicalField | NDArray[Any] | np.generic")
+    assert isinstance(growth, np.float64)
+    side = numerix.sqrt(PhysicalField(value=4.0, unit="m**2"))
+    assert isinstance(side, PhysicalField)
+
+
+def test_max_and_min_of_numerix_do_not_take_a_variable() -> None:
+    # numerix.max is numpy.max. It gives out= to the max method of the
+    # variable, which does not accept it. Use the method of the variable.
+    mesh = Grid1D(nx=3, dx=1.0)
+    c = CellVariable(mesh=mesh, value=[1.0, 2.0, 3.0])
+    with pytest.raises(expected_exception=TypeError):
+        numerix.max(c)
+    assert float(c.max()) == 3.0
+
+
+def test_communicator_norms() -> None:
+    assert_type(serialComm.MaxAll(vec=[1.0, 2.0]), "NDArray[Any] | np.generic | float")
+    assert isinstance(serialComm.MaxAll(vec=[1.0, 2.0]), float)
+    assert isinstance(serialComm.Norm2(vec=np.array(object=[3.0, 4.0])), np.float64)
+    with pytest.raises(expected_exception=TypeError):
+        serialComm.Norm2(vec=[3.0, 4.0])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+    target = np.zeros(shape=3)
+    putAdd(vector=target, ids=np.array(object=[0, 2]), additionVector=[1.0, 2.0])
+    assert list(target) == [1.0, 0.0, 2.0]
+    with pytest.raises(expected_exception=AttributeError):
+        putAdd(vector=target, ids=[0, 2], additionVector=[1.0, 2.0])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]

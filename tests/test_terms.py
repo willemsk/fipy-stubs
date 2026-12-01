@@ -212,3 +212,32 @@ def test_the_coefficients_of_a_diffusion_term() -> None:
     assert_type(DiffusionTerm().coeff, "list[_Coeff] | tuple[_Coeff, ...]")
     assert isinstance(DiffusionTerm().coeff, tuple)
     assert isinstance(DiffusionTerm(coeff=1.0).coeff, list)
+
+
+def test_the_scipy_matrix() -> None:
+    mesh = Grid1D(nx=3, dx=1.0)
+    c = CellVariable(mesh=mesh, value=0.0)
+    c.constrain(value=1.0, where=mesh.facesLeft)
+    eq = DiffusionTerm(coeff=1.0)
+    eq.cacheMatrix()
+    eq.solve(var=c)
+    matrix = eq.matrix
+    assert matrix is not None
+    # Only 0 is a number that "+" accepts.
+    assert_type(matrix + 0, _ScipyMeshMatrix)
+    assert matrix + 0 is matrix
+    with pytest.raises(expected_exception=AttributeError):
+        matrix + 1.0  # type: ignore[operator]  # pyright: ignore[reportOperatorIssue, reportUnusedExpression]
+    rows, columns, values = matrix.CSR
+    assert rows.dtype in (np.int32, np.int64)
+    assert columns.dtype in (np.int32, np.int64)
+    assert values.dtype == np.float64
+    block = matrix.take(id1=[0, 1], id2=[0, 1])
+    assert_type(block, "np.matrix[tuple[int, int], np.dtype[np.float64]]")
+    assert isinstance(block, np.matrix)
+    corner = matrix.take(id1=0, id2=0)
+    assert_type(corner, np.float64)
+    assert isinstance(corner, np.float64)
+    product = matrix * [1.0, 1.0, 1.0]
+    assert_type(product, NDArray[np.float64])
+    assert isinstance(product, np.ndarray)
