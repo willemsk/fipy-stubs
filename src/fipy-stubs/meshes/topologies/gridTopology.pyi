@@ -1,9 +1,6 @@
-from fipy.meshes.mesh import Mesh as Mesh
-from fipy.meshes.mesh1D import Mesh1D as Mesh1D
-from fipy.meshes.mesh2D import Mesh2D as Mesh2D
 from fipy.meshes.topologies.abstractTopology import _AbstractTopology
-from fipy.solvers import INDEX_TYPE as INDEX_TYPE
-from fipy.tools import numerix as numerix
+
+__all__: list[str] = []
 
 __docformat__: str
 

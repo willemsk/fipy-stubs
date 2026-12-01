@@ -1,16 +1,35 @@
-from _typeshed import Incomplete
+from fipy._typing import FloatArray, MaskedIntArray, Numeric
+from fipy.meshes.representations.abstractRepresentation import _AbstractRepresentation
+from fipy.meshes.topologies.abstractTopology import _AbstractTopology
 from fipy.meshes.uniformGrid import UniformGrid
+from fipy.tools.comms.commWrapper import CommWrapper
+from fipy.variables.faceVariable import FaceVariable
 
-__all__ = ['UniformGrid1D']
+__all__ = ["UniformGrid1D"]
 
 class UniformGrid1D(UniformGrid):
-    args: Incomplete
-    def __init__(self, dx: float = 1.0, nx: int = 1, origin=(0,), overlap: int = 2, communicator=..., _RepresentationClass=..., _TopologyClass=...) -> None: ...
-    exteriorFaces: Incomplete
+    dx: float
+    occupiedNodes: int
+    offset: int
+    def __init__(
+        self,
+        dx: float = 1.0,
+        nx: int = 1,
+        origin: Numeric = (0,),
+        overlap: int = 2,
+        communicator: CommWrapper = ...,
+        _RepresentationClass: type[_AbstractRepresentation] = ...,
+        _TopologyClass: type[_AbstractTopology] = ...,
+    ) -> None: ...
     @property
-    def faceNormals(self): ...
-    def __mul__(self, factor): ...
+    def exteriorFaces(self) -> FaceVariable: ...
+    @exteriorFaces.setter
+    def exteriorFaces(self, newExtFaces: FaceVariable) -> None: ...
+    # AbstractMesh declares these as attributes. Here FiPy computes them.
     @property
-    def vertexCoords(self): ...
+    def faceNormals(self) -> FloatArray: ...  # type: ignore[override]
+    def __mul__(self, factor: Numeric) -> UniformGrid1D: ...
     @property
-    def faceCellIDs(self): ...
+    def vertexCoords(self) -> FloatArray: ...  # type: ignore[override]
+    @property
+    def faceCellIDs(self) -> MaskedIntArray: ...  # type: ignore[override]

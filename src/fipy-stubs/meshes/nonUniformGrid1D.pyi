@@ -1,9 +1,29 @@
-from _typeshed import Incomplete
+from fipy._typing import FloatArray, Numeric
+from fipy.meshes.builders.grid1DBuilder import _Grid1DBuilder
 from fipy.meshes.mesh1D import Mesh1D
+from fipy.meshes.representations.abstractRepresentation import _AbstractRepresentation
+from fipy.meshes.topologies.abstractTopology import _AbstractTopology
+from fipy.tools.comms.commWrapper import CommWrapper
+from fipy.tools.dimensions.physicalField import PhysicalField
 
-__all__ = ['NonUniformGrid1D']
+__all__ = ["NonUniformGrid1D"]
 
 class NonUniformGrid1D(Mesh1D):
-    args: Incomplete
-    scale: Incomplete
-    def __init__(self, dx: float = 1.0, nx=None, overlap: int = 2, communicator=..., _BuilderClass=..., _RepresentationClass=..., _TopologyClass=...) -> None: ...
+    dx: FloatArray
+    nx: int
+    overlap: dict[str, int]
+    numberOfVertices: int
+    occupiedNodes: int
+    offset: int
+    shape: tuple[int, ...]
+    physicalShape: PhysicalField
+    def __init__(
+        self,
+        dx: float | Numeric = 1.0,
+        nx: int | None = None,
+        overlap: int = 2,
+        communicator: CommWrapper = ...,
+        _BuilderClass: type[_Grid1DBuilder] = ...,
+        _RepresentationClass: type[_AbstractRepresentation] = ...,
+        _TopologyClass: type[_AbstractTopology] = ...,
+    ) -> None: ...

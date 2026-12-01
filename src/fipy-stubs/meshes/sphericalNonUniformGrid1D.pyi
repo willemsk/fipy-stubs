@@ -1,9 +1,19 @@
-from _typeshed import Incomplete
+from fipy._typing import FloatArray, Numeric
 from fipy.meshes.nonUniformGrid1D import NonUniformGrid1D
+from fipy.tools.comms.commWrapper import CommWrapper
 
-__all__ = ['SphericalNonUniformGrid1D']
+__all__ = ["SphericalNonUniformGrid1D"]
 
 class SphericalNonUniformGrid1D(NonUniformGrid1D):
-    origin: Incomplete
-    def __init__(self, dx: float = 1.0, nx=None, origin=(0,), overlap: int = 2, communicator=..., *args, **kwargs) -> None: ...
-    def __mul__(self, factor): ...
+    origin: FloatArray
+    def __init__(
+        self,
+        dx: Numeric = 1.0,
+        nx: int | None = None,
+        origin: Numeric = (0,),
+        overlap: int = 2,
+        communicator: CommWrapper = ...,
+        *args: object,
+        **kwargs: object,
+    ) -> None: ...
+    def __mul__(self, factor: Numeric) -> SphericalNonUniformGrid1D: ...

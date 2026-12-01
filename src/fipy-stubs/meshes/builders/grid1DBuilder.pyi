@@ -1,31 +1,31 @@
-from _typeshed import Incomplete
+from fipy._typing import FloatArray, IntArray, Numeric
 from fipy.meshes.builders.abstractGridBuilder import _AbstractGridBuilder
 from fipy.tools import numerix as numerix
+from fipy.tools.comms.commWrapper import CommWrapper
 
 __docformat__: str
 
 class _Grid1DBuilder(_AbstractGridBuilder):
-    def buildGridData(self, *args, **kwargs) -> None: ...
+    def buildGridData(self, *args: object, **kwargs: object) -> None: ...
     @staticmethod
-    def createVertices(dx, nx): ...
+    def createVertices(dx: Numeric, nx: int) -> FloatArray: ...
     @staticmethod
-    def createFaces(numVertices): ...
+    def createFaces(numVertices: int) -> IntArray: ...
     @staticmethod
-    def createCells(nx): ...
+    def createCells(nx: int) -> IntArray: ...
 
 class _NonuniformGrid1DBuilder(_Grid1DBuilder):
-    NumPtsCalcClass: Incomplete
     def __init__(self) -> None: ...
-    vertices: Incomplete
-    faces: Incomplete
-    numberOfFaces: Incomplete
-    cells: Incomplete
-    def buildGridData(self, *args, **kwargs) -> None: ...
+    offsets: list[float]
+    vertices: FloatArray
+    faces: IntArray
+    cells: IntArray
+    def buildGridData(self, *args: object, **kwargs: object) -> None: ...
 
+# FiPy gives this builder other parameters than its base class.
 class _UniformGrid1DBuilder(_Grid1DBuilder):
-    NumPtsCalcClass: Incomplete
     def __init__(self) -> None: ...
-    origin: Incomplete
-    numberOfFaces: int
-    numberOfCells: Incomplete
-    def buildGridData(self, ns, ds, overlap, communicator, origin) -> None: ...
+    origin: FloatArray
+    def buildGridData(  # type: ignore[override]
+        self, ns: tuple[int], ds: tuple[float], overlap: int, communicator: CommWrapper, origin: Numeric
+    ) -> None: ...

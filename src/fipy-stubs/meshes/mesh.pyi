@@ -1,20 +1,25 @@
-from _typeshed import Incomplete
-from fipy.meshes.abstractMesh import AbstractMesh
+from typing_extensions import Self
 
-__all__ = ['MeshAdditionError', 'Mesh']
+from fipy._typing import FloatArray, IntArray, Numeric
+from fipy.meshes.abstractMesh import AbstractMesh
+from fipy.meshes.representations.abstractRepresentation import _AbstractRepresentation
+from fipy.meshes.topologies.abstractTopology import _AbstractTopology
+from fipy.tools.comms.commWrapper import CommWrapper
+
+__all__ = ["MeshAdditionError", "Mesh"]
 
 class MeshAdditionError(Exception): ...
 
 class Mesh(AbstractMesh):
-    vertexCoords: Incomplete
-    faceVertexIDs: Incomplete
-    cellFaceIDs: Incomplete
-    dim: Incomplete
-    numberOfFaces: Incomplete
-    numberOfCells: Incomplete
-    globalNumberOfCells: Incomplete
-    globalNumberOfFaces: Incomplete
-    faceCellIDs: Incomplete
-    def __init__(self, vertexCoords, faceVertexIDs, cellFaceIDs, communicator=..., _RepresentationClass=..., _TopologyClass=...) -> None: ...
-    def __mul__(self, factor): ...
-    __rmul__ = __mul__
+    faceVertexIDs: IntArray
+    def __init__(
+        self,
+        vertexCoords: Numeric,
+        faceVertexIDs: Numeric,
+        cellFaceIDs: Numeric,
+        communicator: CommWrapper = ...,
+        _RepresentationClass: type[_AbstractRepresentation] = ...,
+        _TopologyClass: type[_AbstractTopology] = ...,
+    ) -> None: ...
+    def __mul__(self, factor: Numeric) -> Mesh: ...
+    def __rmul__(self, factor: Numeric) -> Mesh: ...
